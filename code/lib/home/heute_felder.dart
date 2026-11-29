@@ -2,6 +2,8 @@ import 'dart:ui' as ui;
 
 import 'package:flutter/material.dart';
 
+import '../ui/glas_filter.dart';
+
 import '../feed/muster.dart';
 import '../health/health_logik.dart';
 import '../ui/umbau.dart';
@@ -174,8 +176,8 @@ class HeuteFelder extends StatelessWidget {
       platz: 3,
       child: ClipRRect(
         borderRadius: BorderRadius.circular(Umbau.radius),
-        child: BackdropFilter(
-          filter: ui.ImageFilter.blur(sigmaX: 14, sigmaY: 14),
+        child: GlasFilter(
+          sigma: 14,
           child: Container(
             key: const ValueKey('heute-felder'),
             padding: const EdgeInsets.all(18),

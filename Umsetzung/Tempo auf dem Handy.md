@@ -25,3 +25,9 @@ Phillip 2026-11-29: Die App laggt auf dem Handy manchmal, Tippen und Bedienen is
 ## Falls es noch hakt
 Nächster Schritt wäre ein leichteres Glas (ohne echte Unschärfe). Das verändert den Look, darum erst zeigen.
 Siehe auch [[Umbau]], [[Beta]].
+
+## Schritt 2 (2026-11-29 abends)
+Phillip: "aufm handy laggts maximal". Gemessen: Jedes Bild der ruhigen Bewegung ist teuer, solange sie läuft, ist das Handy voll beschäftigt.
+- In der Web-App (iPhone) läuft die ruhige Bewegung nach dem Öffnen einer Seite und nach jeder Berührung **8 Sekunden**, dann steht sie still. Der Countdown in der Sonne läuft trotzdem jede Sekunde weiter. Die echte App (Android) bewegt sich weiter dauerhaft.
+- In der Web-App liegt das Glas auf einem ruhigen, dunklen Grund statt auf echter Live-Unschärfe (`lib/ui/glas_filter.dart`). Sieht auf dem dunklen Hintergrund fast gleich aus, beim Scrollen spart das viel.
+- Gemessen in Ruhe: Heute 96 % -> 25 %, Fundament 101 % -> 30 % Prozessor.

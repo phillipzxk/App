@@ -3,6 +3,8 @@ import 'dart:ui' as ui;
 
 import 'package:flutter/material.dart';
 
+import '../ui/glas_filter.dart';
+
 import '../ui/takt.dart';
 
 import '../ui/coach_style.dart';
@@ -1085,8 +1087,9 @@ class _WurzelwerkState extends State<Wurzelwerk> with TickerProviderStateMixin {
                 child: ClipRRect(
                   key: _kapsel(i),
                   borderRadius: BorderRadius.circular(46),
-                  child: BackdropFilter(
-                    filter: ui.ImageFilter.blur(sigmaX: 20, sigmaY: 20),
+                  child: GlasFilter(
+                    sigma: 20,
+                    grund: const Color(0xEB1E1712),
                     child: Container(
                       padding: const EdgeInsets.all(10),
                       decoration: BoxDecoration(

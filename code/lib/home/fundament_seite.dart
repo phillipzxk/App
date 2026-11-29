@@ -3,6 +3,8 @@ import 'dart:ui' as ui;
 
 import 'package:flutter/material.dart';
 
+import '../ui/glas_filter.dart';
+
 import '../konto/konto_ui.dart' show bewegungAn;
 import '../ui/coach_widgets.dart';
 import '../ui/umbau.dart';
@@ -470,8 +472,8 @@ class GlasLeiste extends StatelessWidget {
       ),
       child: ClipRRect(
         borderRadius: BorderRadius.circular(28),
-        child: BackdropFilter(
-          filter: ui.ImageFilter.blur(sigmaX: 24, sigmaY: 24),
+        child: GlasFilter(
+          sigma: 24,
           child: Container(
             padding: const EdgeInsets.all(4),
             decoration: BoxDecoration(
