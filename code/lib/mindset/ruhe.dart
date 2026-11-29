@@ -3,6 +3,8 @@ import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 
+import '../ui/takt.dart';
+
 import '../bereiche/glas.dart';
 import '../checkin/checkin.dart';
 import '../ui/coach_style.dart';
@@ -35,12 +37,12 @@ class _AtemkreisState extends State<Atemkreis>
   @override
   void initState() {
     super.initState();
-    if (_lebendig) _a.repeat(reverse: true);
+    if (_lebendig) _a.taktRepeat(reverse: true);
   }
 
   @override
   void dispose() {
-    _a.dispose();
+    _a.taktDispose();
     super.dispose();
   }
 

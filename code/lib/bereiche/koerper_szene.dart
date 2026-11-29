@@ -2,6 +2,8 @@ import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 
+import '../ui/takt.dart';
+
 import '../konto/konto_ui.dart' show bewegungAn;
 import '../ui/coach_style.dart';
 import 'glas.dart';
@@ -90,7 +92,7 @@ class _KoerperSzeneState extends State<KoerperSzene>
   @override
   void initState() {
     super.initState();
-    if (bewegungAn) _leben.repeat();
+    if (bewegungAn) _leben.taktRepeat();
   }
 
   @override
@@ -102,7 +104,7 @@ class _KoerperSzeneState extends State<KoerperSzene>
   @override
   void dispose() {
     _auf.dispose();
-    _leben.dispose();
+    _leben.taktDispose();
     super.dispose();
   }
 

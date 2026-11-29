@@ -2,6 +2,8 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 
+import '../ui/takt.dart';
+
 import '../bereiche/glas.dart';
 import '../konto/konto_ui.dart';
 import '../ui/coach_style.dart';
@@ -43,7 +45,7 @@ class _AboZaehlerState extends State<AboZaehler>
   void dispose() {
     _zu?.cancel();
     _blase?.remove();
-    _c.dispose();
+    _c.taktDispose();
     super.dispose();
   }
 
@@ -186,12 +188,12 @@ class _MorgenKarteState extends State<MorgenKarte>
   @override
   void initState() {
     super.initState();
-    if (bewegungAn) _c.repeat(reverse: true);
+    if (bewegungAn) _c.taktRepeat(reverse: true);
   }
 
   @override
   void dispose() {
-    _c.dispose();
+    _c.taktDispose();
     super.dispose();
   }
 

@@ -2,6 +2,8 @@ import 'dart:convert';
 
 import 'package:flutter/material.dart';
 
+import '../ui/takt.dart';
+
 import '../konto/konto_ui.dart' show bewegungAn;
 import '../ui/umbau.dart';
 
@@ -823,12 +825,12 @@ class _FotoRahmenState extends State<FotoRahmen>
   @override
   void initState() {
     super.initState();
-    if (bewegungAn) _c.repeat(reverse: true);
+    if (bewegungAn) _c.taktRepeat(reverse: true);
   }
 
   @override
   void dispose() {
-    _c.dispose();
+    _c.taktDispose();
     super.dispose();
   }
 

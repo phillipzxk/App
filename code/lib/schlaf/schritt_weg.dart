@@ -4,6 +4,8 @@ import 'dart:ui' show ImageFilter;
 
 import 'package:flutter/material.dart';
 
+import '../ui/takt.dart';
+
 import '../konto/konto_ui.dart' show bewegungAn;
 import '../training/training_widgets.dart';
 import '../ui/coach_style.dart';
@@ -64,7 +66,7 @@ class _SchrittWegState extends State<SchrittWeg> with TickerProviderStateMixin {
   @override
   void initState() {
     super.initState();
-    if (bewegungAn) _fuesse.repeat();
+    if (bewegungAn) _fuesse.taktRepeat();
     _waehle();
   }
 
@@ -135,7 +137,7 @@ class _SchrittWegState extends State<SchrittWeg> with TickerProviderStateMixin {
   void dispose() {
     _abo?.cancel();
     _sonne.dispose();
-    _fuesse.dispose();
+    _fuesse.taktDispose();
     super.dispose();
   }
 
@@ -485,12 +487,12 @@ class _GoldKnopfState extends State<GoldKnopf>
   @override
   void initState() {
     super.initState();
-    if (bewegungAn) _glanz.repeat();
+    if (bewegungAn) _glanz.taktRepeat();
   }
 
   @override
   void dispose() {
-    _glanz.dispose();
+    _glanz.taktDispose();
     super.dispose();
   }
 

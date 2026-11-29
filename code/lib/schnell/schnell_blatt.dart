@@ -2,6 +2,9 @@ import 'dart:async';
 import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
+
+import '../ui/takt.dart';
+
 import 'package:speech_to_text/speech_to_text.dart';
 
 import '../ui/coach_style.dart';
@@ -33,12 +36,12 @@ class _SchnellKnopfState extends State<SchnellKnopf>
   @override
   void initState() {
     super.initState();
-    if (_lebendig) _ring.repeat();
+    if (_lebendig) _ring.taktRepeat();
   }
 
   @override
   void dispose() {
-    _ring.dispose();
+    _ring.taktDispose();
     super.dispose();
   }
 
@@ -826,7 +829,7 @@ class _ReinState extends State<_Rein> with SingleTickerProviderStateMixin {
   @override
   void dispose() {
     _t?.cancel();
-    _c.dispose();
+    _c.taktDispose();
     super.dispose();
   }
 
@@ -901,13 +904,13 @@ class _WelleState extends State<_Welle> with SingleTickerProviderStateMixin {
   @override
   void didUpdateWidget(_Welle old) {
     super.didUpdateWidget(old);
-    if (widget.an && !_c.isAnimating) _c.repeat();
-    if (!widget.an && _c.isAnimating) _c.stop();
+    if (widget.an && !old.an) _c.taktRepeat();
+    if (!widget.an && old.an) _c.taktStop();
   }
 
   @override
   void dispose() {
-    _c.dispose();
+    _c.taktDispose();
     super.dispose();
   }
 
@@ -974,7 +977,7 @@ class _FlugState extends State<_Flug> with SingleTickerProviderStateMixin {
 
   @override
   void dispose() {
-    _c.dispose();
+    _c.taktDispose();
     super.dispose();
   }
 
