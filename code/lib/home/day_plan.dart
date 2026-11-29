@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 
+import '../ui/takt.dart';
+
 import '../feed/feed_data.dart';
 import '../feed/kcal.dart';
 import '../planner/planner_data.dart';
@@ -792,12 +794,12 @@ class _KalenderVerbindenState extends State<_KalenderVerbinden>
   @override
   void initState() {
     super.initState();
-    if (_lebendig) _glanz.repeat();
+    if (_lebendig) _glanz.taktRepeat();
   }
 
   @override
   void dispose() {
-    _glanz.dispose();
+    _glanz.taktDispose();
     super.dispose();
   }
 

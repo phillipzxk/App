@@ -2,6 +2,8 @@ import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 
+import '../ui/takt.dart';
+
 import '../konto/konto_ui.dart' show bewegungAn;
 import '../ui/coach_style.dart';
 import '../ui/coach_widgets.dart';
@@ -2042,7 +2044,7 @@ class _BildSeiteViewState extends State<_BildSeiteView>
       return;
     }
     if (widget.sichtbar) _ein.forward();
-    _zeit.repeat();
+    _zeit.taktRepeat();
   }
 
   @override
@@ -2067,7 +2069,7 @@ class _BildSeiteViewState extends State<_BildSeiteView>
   @override
   void dispose() {
     _ein.dispose();
-    _zeit.dispose();
+    _zeit.taktDispose();
     super.dispose();
   }
 

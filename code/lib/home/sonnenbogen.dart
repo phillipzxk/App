@@ -2,6 +2,9 @@ import 'dart:math' as math;
 import 'dart:ui' as ui;
 
 import 'package:flutter/material.dart';
+
+import '../ui/takt.dart';
+
 import 'package:flutter/scheduler.dart';
 
 import '../sleep/schlafzeiten.dart';
@@ -70,13 +73,21 @@ class _Funke {
 }
 
 class _SonnenbogenState extends State<Sonnenbogen>
-    with SingleTickerProviderStateMixin {
+    with SingleTickerProviderStateMixin, TaktTickerMixin {
+  @override
+  void taktTick(Duration seit) => _tick(seit);
+
+  /// Smooth only while the sun rises, is dragged or flies back, or sparks
+  /// fly; the countdown and the slow sun need the slow clock only.
+  @override
+  bool get brauchtSchnell =>
+      _intro || _zieh != null || _zurueckVon != null || _funken.isNotEmpty;
+
   // Ambient motion runs forever, so it is off in widget tests (they wait for
   // all animations to end).
   late final bool _lebendig = !WidgetsBinding.instance.runtimeType
       .toString()
       .contains('Test');
-  late final Ticker _ticker = createTicker(_tick);
   final _bild = ValueNotifier<int>(0);
   final _karte = ValueNotifier<int>(0);
   final _rnd = math.Random(7);
@@ -99,7 +110,7 @@ class _SonnenbogenState extends State<Sonnenbogen>
     super.initState();
     if (_lebendig) {
       _sonne = widget.start.toDouble();
-      _ticker.start();
+      taktStarten();
     } else {
       _intro = false;
       _sonne = _jetzt;
@@ -121,7 +132,6 @@ class _SonnenbogenState extends State<Sonnenbogen>
 
   @override
   void dispose() {
-    _ticker.dispose();
     _bild.dispose();
     _karte.dispose();
     super.dispose();
@@ -206,12 +216,14 @@ class _SonnenbogenState extends State<Sonnenbogen>
       final v = .6 + _rnd.nextDouble() * 1.8;
       _funken.add(_Funke(o.dx, o.dy, math.cos(a) * v, math.sin(a) * v - .6));
     }
+    taktSchnell();
   }
 
   void _start(DragStartDetails d) {
     if (_intro) return;
     final p = _lokal(d.localPosition);
     if ((p - _pt(_sonne)).distance > 40) return;
+    taktSchnell();
     setState(() {
       _zieh = _sonne;
       _gezogen = true;
@@ -236,6 +248,7 @@ class _SonnenbogenState extends State<Sonnenbogen>
 
   void _ende([DragEndDetails? _]) {
     if (_zieh == null) return;
+    taktSchnell();
     setState(() {
       _zurueckVon = _zieh;
       _zurueckAb = _seit;
@@ -906,11 +919,17 @@ class HeuteBogen extends StatefulWidget {
 }
 
 class _HeuteBogenState extends State<HeuteBogen>
-    with SingleTickerProviderStateMixin {
+    with SingleTickerProviderStateMixin, TaktTickerMixin {
+  @override
+  void taktTick(Duration seit) => _tick(seit);
+
+  /// Smooth only for the opening, then the slow clock for the countdown.
+  @override
+  bool get brauchtSchnell => _seit.inMilliseconds < 1800;
+
   late final bool _lebendig = !WidgetsBinding.instance.runtimeType
       .toString()
       .contains('Test');
-  late final Ticker _ticker = createTicker(_tick);
   final _bild = ValueNotifier<int>(0);
   final _zeile = ValueNotifier<int>(0);
   Duration _seit = Duration.zero;
@@ -919,12 +938,11 @@ class _HeuteBogenState extends State<HeuteBogen>
   @override
   void initState() {
     super.initState();
-    if (_lebendig) _ticker.start();
+    if (_lebendig) taktStarten();
   }
 
   @override
   void dispose() {
-    _ticker.dispose();
     _bild.dispose();
     _zeile.dispose();
     super.dispose();

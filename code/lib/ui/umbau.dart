@@ -2,6 +2,9 @@ import 'dart:math' as math;
 import 'dart:ui' as ui;
 
 import 'package:flutter/material.dart';
+
+import 'takt.dart';
+
 import 'package:flutter/scheduler.dart';
 
 import '../konto/konto_ui.dart' show bewegungAn;
@@ -340,11 +343,18 @@ class Wurzelnetz extends StatefulWidget {
 }
 
 class _WurzelnetzState extends State<Wurzelnetz>
-    with SingleTickerProviderStateMixin {
+    with SingleTickerProviderStateMixin, TaktTickerMixin {
   static final _netz = _baueNetz();
-  late final Ticker _ticker = createTicker((d) {
-    _zeit.value = d.inMicroseconds / 1e6;
-  });
+
+  @override
+  void taktTick(Duration seit) => _zeit.value = seit.inMicroseconds / 1e6;
+
+  /// Smooth only while the roots grow in or a wave runs.
+  @override
+  bool get brauchtSchnell =>
+      _zeit.value - _start < 3.3 ||
+      _wellen.any((w) => _zeit.value - w.$2 < 1.4);
+
   final _zeit = ValueNotifier<double>(0);
   final _wellen = <(Offset, double)>[];
   double _start = 0;
@@ -352,19 +362,21 @@ class _WurzelnetzState extends State<Wurzelnetz>
   @override
   void initState() {
     super.initState();
-    if (bewegungAn) _ticker.start();
+    if (bewegungAn) taktStarten();
   }
 
   @override
   void didUpdateWidget(Wurzelnetz old) {
     super.didUpdateWidget(old);
     // Back on Heute the roots grow in again.
-    if (old.still && !widget.still) _start = _zeit.value;
+    if (old.still && !widget.still) {
+      _start = _zeit.value;
+      taktSchnell();
+    }
   }
 
   @override
   void dispose() {
-    _ticker.dispose();
     _zeit.dispose();
     super.dispose();
   }
@@ -376,6 +388,7 @@ class _WurzelnetzState extends State<Wurzelnetz>
     _wellen
       ..removeWhere((w) => _zeit.value - w.$2 > 1.4)
       ..add((b.globalToLocal(global), _zeit.value));
+    taktSchnell();
   }
 
   @override
@@ -630,12 +643,12 @@ class _KlarHintergrundState extends State<KlarHintergrund>
   @override
   void initState() {
     super.initState();
-    if (bewegungAn) _c.repeat();
+    if (bewegungAn) _c.taktRepeat();
   }
 
   @override
   void dispose() {
-    _c.dispose();
+    _c.taktDispose();
     super.dispose();
   }
 

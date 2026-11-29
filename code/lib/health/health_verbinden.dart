@@ -7,6 +7,7 @@ import '../ui/umbau.dart';
 
 import '../training/training_widgets.dart';
 import '../ui/coach_widgets.dart';
+import '../ui/takt.dart';
 import 'health_dienst.dart';
 import '../plattform/plattform.dart';
 
@@ -53,7 +54,7 @@ class _HealthVerbindenSeiteState extends State<HealthVerbindenSeite>
   late final AnimationController _herz = AnimationController(
     vsync: this,
     duration: const Duration(milliseconds: 1400),
-  )..repeat();
+  )..taktRepeat();
   late final AnimationController _fluss = AnimationController(
     vsync: this,
     duration: const Duration(milliseconds: 3000),
@@ -73,7 +74,7 @@ class _HealthVerbindenSeiteState extends State<HealthVerbindenSeite>
 
   @override
   void dispose() {
-    _herz.dispose();
+    _herz.taktDispose();
     _fluss.dispose();
     super.dispose();
   }

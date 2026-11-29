@@ -2,6 +2,8 @@ import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 
+import '../ui/takt.dart';
+
 import '../ui/coach_style.dart';
 
 /// The glass look of the area pages (vault Umsetzung/Home-Schichten
@@ -258,12 +260,12 @@ class _GlasHintergrundState extends State<GlasHintergrund>
   @override
   void initState() {
     super.initState();
-    if (_lebendig) _c.repeat(reverse: true);
+    if (_lebendig) _c.taktRepeat(reverse: true);
   }
 
   @override
   void dispose() {
-    _c.dispose();
+    _c.taktDispose();
     super.dispose();
   }
 

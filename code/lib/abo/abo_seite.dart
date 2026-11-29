@@ -3,6 +3,8 @@ import 'dart:math' as math;
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 
+import '../ui/takt.dart';
+
 import '../bereiche/glas.dart';
 import '../konto/konto_ui.dart';
 import '../ui/coach_style.dart';
@@ -47,12 +49,12 @@ class _BernsteinHintergrundState extends State<BernsteinHintergrund>
   @override
   void initState() {
     super.initState();
-    if (bewegungAn) _c.repeat(reverse: true);
+    if (bewegungAn) _c.taktRepeat(reverse: true);
   }
 
   @override
   void dispose() {
-    _c.dispose();
+    _c.taktDispose();
     super.dispose();
   }
 
@@ -175,7 +177,7 @@ class _AboSeiteState extends State<AboSeite> with TickerProviderStateMixin {
   @override
   void initState() {
     super.initState();
-    if (bewegungAn) _kreis.repeat();
+    if (bewegungAn) _kreis.taktRepeat();
     widget.text.then((t) {
       if (!mounted) return;
       final s = (t ?? '').trim().isNotEmpty
@@ -192,7 +194,7 @@ class _AboSeiteState extends State<AboSeite> with TickerProviderStateMixin {
   @override
   void dispose() {
     _auf.dispose();
-    _kreis.dispose();
+    _kreis.taktDispose();
     _tipp.dispose();
     _scroll.dispose();
     super.dispose();
@@ -1129,7 +1131,7 @@ class _AboDankeState extends State<AboDanke>
 
   @override
   void dispose() {
-    _c.dispose();
+    _c.taktDispose();
     super.dispose();
   }
 

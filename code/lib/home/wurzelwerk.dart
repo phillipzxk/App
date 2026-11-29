@@ -3,6 +3,8 @@ import 'dart:ui' as ui;
 
 import 'package:flutter/material.dart';
 
+import '../ui/takt.dart';
+
 import '../ui/coach_style.dart';
 import '../ui/umbau.dart';
 
@@ -717,7 +719,7 @@ class _WurzelwerkState extends State<Wurzelwerk> with TickerProviderStateMixin {
   @override
   void initState() {
     super.initState();
-    if (_lebendig) _zeit.repeat();
+    if (_lebendig) _zeit.taktRepeat();
     _licht.addListener(() {
       if (_wahl >= 0 && !_offen && _licht.value > .75 && !_funken.isAnimating) {
         if (_funken.value == 0) {
@@ -799,7 +801,7 @@ class _WurzelwerkState extends State<Wurzelwerk> with TickerProviderStateMixin {
   @override
   void dispose() {
     widget.zeige?.removeListener(_zeigeBereich);
-    _zeit.dispose();
+    _zeit.taktDispose();
     _licht.dispose();
     _funken.dispose();
     _jubel.dispose();

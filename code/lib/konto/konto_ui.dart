@@ -2,6 +2,8 @@ import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 
+import '../ui/takt.dart';
+
 import '../bereiche/glas.dart';
 import '../ui/coach_style.dart';
 
@@ -38,12 +40,12 @@ class _KontoHintergrundState extends State<KontoHintergrund>
   @override
   void initState() {
     super.initState();
-    if (bewegungAn) _c.repeat(reverse: true);
+    if (bewegungAn) _c.taktRepeat(reverse: true);
   }
 
   @override
   void dispose() {
-    _c.dispose();
+    _c.taktDispose();
     super.dispose();
   }
 
@@ -132,7 +134,7 @@ class _WachsendesLogoState extends State<WachsendesLogo>
 
   @override
   void dispose() {
-    _c.dispose();
+    _c.taktDispose();
     super.dispose();
   }
 
@@ -321,12 +323,12 @@ class _KontoKnopfState extends State<KontoKnopf>
   @override
   void initState() {
     super.initState();
-    if (widget.art == KnopfArt.gold && bewegungAn) _c.repeat();
+    if (widget.art == KnopfArt.gold && bewegungAn) _c.taktRepeat();
   }
 
   @override
   void dispose() {
-    _c.dispose();
+    _c.taktDispose();
     super.dispose();
   }
 

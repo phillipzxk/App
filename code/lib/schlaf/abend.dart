@@ -6,6 +6,7 @@ import '../sleep/schlafzeiten.dart';
 import '../training/training_widgets.dart';
 import '../ui/coach_style.dart';
 import '../ui/coach_widgets.dart';
+import '../ui/takt.dart';
 import 'aufwachen.dart';
 import 'schlaf_data.dart';
 import 'schlaf_logik.dart';
@@ -414,11 +415,11 @@ class _SchlafAffeState extends State<_SchlafAffe>
   late final _a = AnimationController(
     vsync: this,
     duration: const Duration(seconds: 3),
-  )..repeat();
+  )..taktRepeat();
 
   @override
   void dispose() {
-    _a.dispose();
+    _a.taktDispose();
     super.dispose();
   }
 
