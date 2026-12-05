@@ -37,3 +37,9 @@ Phillip schickte Screenshots: die ganze App war nach oben links verschoben und a
 - Ursache Verschiebung: Safari schiebt nach dem Tippen die Seite weg und lässt sie dort. Jetzt ist die Seite festgesetzt und springt nach dem Verlassen eines Feldes wieder an ihren Platz (`web/index.html`).
 - Auf dem iPhone malt die Web-App jetzt mit 2 statt 3 Pixeln pro Punkt: gut halb so viel Arbeit pro Bild, kaum sichtbar weniger scharf.
 - Ehrlich: Die Web-App wird auf dem iPhone nie ganz so flüssig wie eine echte App. Ganz flüssig geht nur mit der echten iPhone-App (TestFlight, Apple-Entwicklerkonto 99 € im Jahr).
+
+## Schritt 4 (2026-12-05): Wechsel zu Fundament
+Phillip: Nur der Wechsel von Heute zu Fundament ruckelt noch.
+- Ursache: Das große Wurzelbild mit seinem weichen Leuchten wurde bei jedem Bild komplett neu gemalt, beim Hereinwachsen zusätzlich durch eine eigene Ebene.
+- Jetzt (nur Web-App): Wurzeln und Leuchten werden einmal vorgezeichnet, sobald die Seite steht, und für weitere Besuche behalten. Das Hereinwachsen schneidet einfach ab, statt weich zu maskieren; die Lichtlinie verdeckt die Kante. Beim ersten Öffnen blendet das Leuchten weich ein, sobald es fertig ist.
+- Gemessen (4x langsamer simuliert, 4 s nach dem Tippen): erstes Öffnen 26 -> 45 Bilder, jedes weitere 26 -> etwa 85 Bilder. Look bleibt gleich.
