@@ -930,7 +930,7 @@ class _WurzelwerkState extends State<Wurzelwerk> with TickerProviderStateMixin {
           if (_geoSpeicher.length > 6) {
             _geoSpeicher.remove(_geoSpeicher.keys.first);
           }
-          if (!_geo!.vorbereitet) {
+          if (kIsWeb && !_geo!.vorbereitet) {
             final g = _geo!;
             Future<void>.delayed(const Duration(milliseconds: 3400), () {
               if (!mounted || _geo != g) return;
