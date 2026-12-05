@@ -1,7 +1,10 @@
 import 'dart:math' as math;
 import 'dart:ui' as ui;
 
+import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/material.dart';
+
+import '../ui/glas_filter.dart';
 
 import '../ui/takt.dart';
 
@@ -119,6 +122,54 @@ class _Geo {
   final List<List<_P>> haupt;
   final ui.Picture picture;
   final List<_Ast> baum;
+
+  /// [schein] drawn once into a picture of pixels. Redrawing the blurred
+  /// glow on every frame was the heaviest work in the app and made the
+  /// switch to Fundament stutter on the iPhone (Phillip 2026-12-05). The
+  /// glow is soft anyway, so one pixel per point looks the same.
+  ui.Image? _scheinBild;
+
+  /// In the web app the roots themselves are also drawn once into pixels
+  /// (two per point, enough for the iPhone web app), so a frame draws one
+  /// picture instead of thousands of lines.
+  (ui.Image, double)? _wurzelBild;
+  (ui.Image, double)? wurzelBild() => _wurzelBild;
+  (ui.Image, double)? _machWurzelBild() {
+    if (!kIsWeb) return null;
+    var k = 2.0;
+    final lang = math.max(size.width, size.height);
+    if (lang * k > 4096) k = 4096 / lang;
+    final rec = ui.PictureRecorder();
+    Canvas(rec)
+      ..scale(k)
+      ..drawPicture(picture);
+    final bild = rec.endRecording().toImageSync(
+      (size.width * k).ceil(),
+      (size.height * k).ceil(),
+    );
+    return (bild, k);
+  }
+
+  ui.Image? scheinBild() => _scheinBild;
+
+  /// Whether the pixel pictures are made. Making them costs one short
+  /// pause, so it happens only once the page stands still, and the result
+  /// is kept for the next visits.
+  bool get vorbereitet => _fertig;
+  bool _fertig = false;
+  void vorbereiten() {
+    if (_fertig) return;
+    _fertig = true;
+    if (schein case final s?) {
+      _scheinBild = s.toImageSync(size.width.ceil(), size.height.ceil());
+    }
+    _wurzelBild = _machWurzelBild();
+    _seitFertig.start();
+  }
+
+  final _seitFertig = Stopwatch();
+  double einblenden() =>
+      (_seitFertig.elapsedMilliseconds / 900).clamp(0.0, 1.0);
 }
 
 _Geo _baue(
@@ -462,8 +513,11 @@ class _Maler extends CustomPainter {
     required this.funkenWo,
     required this.jubel,
     required this.blaetter,
+    required this.bereit,
     required Listenable repaint,
   }) : super(repaint: repaint);
+
+  final bool bereit;
 
   final _Geo geo;
   final double Function() zeit;
@@ -481,15 +535,41 @@ class _Maler extends CustomPainter {
     if (geo.schein case final s?) {
       // The glow breathes slowly.
       final a = lebendig ? .72 + .28 * math.cos(ms / 5000 * math.pi * 2) : .8;
-      canvas
-        ..saveLayer(
-          Offset.zero & size,
-          Paint()..color = Color.fromRGBO(255, 255, 255, a),
-        )
-        ..drawPicture(s)
-        ..restore();
+      final bild = geo.scheinBild();
+      if (bild != null) {
+        // In the web app the glow comes once its picture is ready and
+        // fades in softly.
+        final ein = kIsWeb ? geo.einblenden() : 1.0;
+        canvas.drawImage(
+          bild,
+          Offset.zero,
+          Paint()
+            ..color = Color.fromRGBO(255, 255, 255, a * ein)
+            ..filterQuality = FilterQuality.low,
+        );
+      } else if (!kIsWeb) {
+        canvas
+          ..saveLayer(
+            Offset.zero & size,
+            Paint()..color = Color.fromRGBO(255, 255, 255, a),
+          )
+          ..drawPicture(s)
+          ..restore();
+      }
     }
-    canvas.drawPicture(geo.picture);
+    if (geo.wurzelBild() case (final bild, final k)) {
+      canvas
+        ..save()
+        ..scale(1 / k)
+        ..drawImage(
+          bild,
+          Offset.zero,
+          Paint()..filterQuality = FilterQuality.medium,
+        )
+        ..restore();
+    } else {
+      canvas.drawPicture(geo.picture);
+    }
     if (lebendig && geo.schein != null) {
       // Big version: a small bright light runs down each root.
       final punkt = Paint()..color = const Color(0xFFFFF3D0);
@@ -637,7 +717,10 @@ class _Maler extends CustomPainter {
 
   @override
   bool shouldRepaint(_Maler old) =>
-      old.geo != geo || old.licht != licht || old.blaetter != blaetter;
+      old.geo != geo ||
+      old.licht != licht ||
+      old.blaetter != blaetter ||
+      old.bereit != bereit;
 }
 
 /// The root system with the four areas. [onOpen] gets the area and the
@@ -679,6 +762,8 @@ class Wurzelwerk extends StatefulWidget {
   @override
   State<Wurzelwerk> createState() => _WurzelwerkState();
 }
+
+final _geoSpeicher = <String, _Geo>{};
 
 class _WurzelwerkState extends State<Wurzelwerk> with TickerProviderStateMixin {
   // Ambient motion runs forever, so it is off in widget tests (they wait for
@@ -830,7 +915,11 @@ class _WurzelwerkState extends State<Wurzelwerk> with TickerProviderStateMixin {
               : widget.hoehe,
         );
         if (_geo == null || _geo!.size != size) {
-          _geo = _baue(
+          // Kept across visits: opening Fundament again reuses the roots
+          // already drawn.
+          final schluessel =
+              '$size|$_boden|${widget.wurzeln}|${widget.gross}|$n|$mitZielen';
+          _geo = _geoSpeicher[schluessel] ??= _baue(
             size,
             _boden,
             widget.wurzeln,
@@ -838,6 +927,16 @@ class _WurzelwerkState extends State<Wurzelwerk> with TickerProviderStateMixin {
             n: n,
             lebensziele: mitZielen,
           );
+          if (_geoSpeicher.length > 6) {
+            _geoSpeicher.remove(_geoSpeicher.keys.first);
+          }
+          if (kIsWeb && !_geo!.vorbereitet) {
+            final g = _geo!;
+            Future<void>.delayed(const Duration(milliseconds: 3400), () {
+              if (!mounted || _geo != g) return;
+              setState(g.vorbereiten);
+            });
+          }
         }
         final geo = _geo!;
         final s = widget.streak;
@@ -863,6 +962,7 @@ class _WurzelwerkState extends State<Wurzelwerk> with TickerProviderStateMixin {
                       funkenWo: () => _funkenWo,
                       jubel: () => _jubel.value,
                       blaetter: blaetter,
+                      bereit: geo.vorbereitet,
                       repaint: Listenable.merge([
                         _zeit,
                         _licht,
@@ -1085,8 +1185,9 @@ class _WurzelwerkState extends State<Wurzelwerk> with TickerProviderStateMixin {
                 child: ClipRRect(
                   key: _kapsel(i),
                   borderRadius: BorderRadius.circular(46),
-                  child: BackdropFilter(
-                    filter: ui.ImageFilter.blur(sigmaX: 20, sigmaY: 20),
+                  child: GlasFilter(
+                    sigma: 20,
+                    grund: const Color(0xEB1E1712),
                     child: Container(
                       padding: const EdgeInsets.all(10),
                       decoration: BoxDecoration(

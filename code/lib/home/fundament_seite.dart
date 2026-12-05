@@ -1,7 +1,10 @@
 import 'dart:math' as math;
 import 'dart:ui' as ui;
 
+import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/material.dart';
+
+import '../ui/glas_filter.dart';
 
 import '../konto/konto_ui.dart' show bewegungAn;
 import '../ui/coach_widgets.dart';
@@ -295,16 +298,23 @@ class _WachsenState extends State<Wachsen> with SingleTickerProviderStateMixin {
         final m = v * 1.06;
         return Stack(
           children: [
-            ShaderMask(
-              blendMode: BlendMode.dstIn,
-              shaderCallback: (r) => LinearGradient(
-                begin: Alignment.topCenter,
-                end: Alignment.bottomCenter,
-                colors: const [Colors.white, Colors.white, Color(0x00FFFFFF)],
-                stops: [0, (m - .05).clamp(0.0, 1.0), m.clamp(0.0, 1.0)],
-              ).createShader(r),
-              child: child,
-            ),
+            // In the web app a plain cut instead of the soft mask: the
+            // mask redrew the whole root picture through an extra layer on
+            // every frame and made the switch stutter on the iPhone. The
+            // line of light covers the edge.
+            if (kIsWeb)
+              ClipRect(clipper: _BisHier(m.clamp(0.0, 1.0)), child: child)
+            else
+              ShaderMask(
+                blendMode: BlendMode.dstIn,
+                shaderCallback: (r) => LinearGradient(
+                  begin: Alignment.topCenter,
+                  end: Alignment.bottomCenter,
+                  colors: const [Colors.white, Colors.white, Color(0x00FFFFFF)],
+                  stops: [0, (m - .05).clamp(0.0, 1.0), m.clamp(0.0, 1.0)],
+                ).createShader(r),
+                child: child,
+              ),
             // The line of light at the growing edge.
             Positioned.fill(
               child: IgnorePointer(
@@ -338,6 +348,18 @@ class _WachsenState extends State<Wachsen> with SingleTickerProviderStateMixin {
       },
     );
   }
+}
+
+class _BisHier extends CustomClipper<Rect> {
+  _BisHier(this.anteil);
+  final double anteil;
+
+  @override
+  Rect getClip(Size size) =>
+      Rect.fromLTWH(-200, -200, size.width + 400, size.height * anteil + 200);
+
+  @override
+  bool shouldReclip(_BisHier old) => old.anteil != anteil;
 }
 
 /// Wide tile at the end of Heute that leads to the Fundament page: the
@@ -470,8 +492,8 @@ class GlasLeiste extends StatelessWidget {
       ),
       child: ClipRRect(
         borderRadius: BorderRadius.circular(28),
-        child: BackdropFilter(
-          filter: ui.ImageFilter.blur(sigmaX: 24, sigmaY: 24),
+        child: GlasFilter(
+          sigma: 24,
           child: Container(
             padding: const EdgeInsets.all(4),
             decoration: BoxDecoration(

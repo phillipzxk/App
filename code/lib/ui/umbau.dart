@@ -3,6 +3,8 @@ import 'dart:ui' as ui;
 
 import 'package:flutter/material.dart';
 
+import 'glas_filter.dart';
+
 import 'takt.dart';
 
 import 'package:flutter/scheduler.dart';
@@ -196,8 +198,8 @@ class _GlasKachelState extends State<GlasKachel> {
               decoration: const BoxDecoration(gradient: Umbau.held),
               child: innen,
             )
-          : BackdropFilter(
-              filter: ui.ImageFilter.blur(sigmaX: 18, sigmaY: 18),
+          : GlasFilter(
+              sigma: 18,
               child: DecoratedBox(
                 decoration: BoxDecoration(
                   color: Umbau.glas,
@@ -477,7 +479,8 @@ class _NetzMaler extends CustomPainter {
       canvas.drawPath(path, linie);
       // A small light runs up each bigger root.
       if (!bewegungAn || w.tiefe > 1) continue;
-      final q = ((t * .16 + i * .37) % 1) * n;
+      final q =
+          ((Takt.instance.zeit.inMicroseconds / 1e6 * .16 + i * .37) % 1) * n;
       if (q >= bis) continue;
       final k = q.floor();
       final o = ort(Offset.lerp(w.p[k], w.p[math.min(n, k + 1)], q - k)!);

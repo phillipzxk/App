@@ -4,6 +4,8 @@ import 'dart:ui' show ImageFilter;
 
 import 'package:flutter/material.dart';
 
+import '../ui/glas_filter.dart';
+
 import '../ui/takt.dart';
 
 import '../konto/konto_ui.dart' show bewegungAn;
@@ -452,8 +454,8 @@ class _Glas extends StatelessWidget {
   @override
   Widget build(BuildContext context) => ClipRRect(
     borderRadius: BorderRadius.circular(24),
-    child: BackdropFilter(
-      filter: ImageFilter.blur(sigmaX: 14, sigmaY: 14),
+    child: GlasFilter(
+      sigma: 14,
       child: Container(
         padding: const EdgeInsets.fromLTRB(18, 16, 18, 16),
         decoration: BoxDecoration(

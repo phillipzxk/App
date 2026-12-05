@@ -54,12 +54,36 @@ class Takt extends ChangeNotifier {
       _seitEingabe
         ..reset()
         ..start();
+      _anstoss();
     }
   }
+
+  /// In the web app (iPhone) the calm motion plays for a while after the
+  /// page opens or after a touch, then stands still, so the phone is not
+  /// drawing the whole screen all the time (Phillip 2026-11-29: "laggt
+  /// maximal"). The real app keeps moving.
+  static const bewegtNachEingabe = Duration(seconds: 8);
+  static bool spart = kIsWeb;
+
+  final _seitAnstoss = Stopwatch();
+  void _anstoss() => _seitAnstoss
+    ..reset()
+    ..start();
+
+  bool get _steht => spart && _seitAnstoss.elapsed > bewegtNachEingabe;
+
+  int _zaehler = 0;
 
   void _schlag() {
     if (_ruht) {
       _uhr.stop();
+      return;
+    }
+    if (_steht) {
+      // Standing still: the motion holds ([zeit] stops), but clocks such as
+      // the sun's countdown still step once a second.
+      _uhr.stop();
+      if (++_zaehler % schritte == 0) notifyListeners();
       return;
     }
     _uhr.start();
@@ -73,6 +97,8 @@ class Takt extends ChangeNotifier {
   @override
   void addListener(VoidCallback listener) {
     super.addListener(listener);
+    // Something new on screen: let it move again for a while.
+    _anstoss();
     _uhr.start();
     if (!_horcht) {
       _horcht = true;
