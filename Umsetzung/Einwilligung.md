@@ -11,7 +11,7 @@ Mit Phillip am 2026-12-06 festgelegt. Nötig für den Store, weil die App Gesund
 ## Was der Nutzer sieht
 - Neue Nutzer: nach dem Namen, vor Frage 1 eine Seite „Was mit deinen Daten passiert“.
 - Drei Punkte im Glas-Kasten:
-  1. **Gesundheitsdaten**: Training, Essen, Schlaf und Stimmung bleiben bei dir und auf unserem Server in Frankfurt.
+  1. **Gesundheitsdaten**: Training, Essen, Schlaf, Gewicht, Stimmung bleiben auf dem Handy, mit Konto verschlüsselt in Frankfurt gesichert.
   2. **Dein Coach ist eine KI**: Claude von Anthropic schreibt die Antworten, die Einträge gehen dafür verschlüsselt in die USA, nicht zum Training der KI. Wer will, holt sich zusätzlich einen echten Coach dazu (siehe [[Privatcoach]]).
   3. **Kein Arzt**: allgemeine Hinweise, keine Diagnose; bei Schmerzen, Krankheit oder Essstörungen zum Arzt.
 - Zwei Haken (Gesundheitsdaten, KI-Coach), Knopf „Einverstanden, los geht's“ erst aktiv, wenn beide gesetzt sind.
