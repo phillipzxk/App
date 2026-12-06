@@ -1,0 +1,238 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="Groundset sieht dein Training, Essen, Schlaf und deinen Kopf zusammen. Trag dich in die Warteliste ein, erster Monat Plus kostenlos.">
+<meta property="og:title" content="Groundset Warteliste">
+<meta property="og:description" content="Du weißt, was zu tun ist. Und kommst trotzdem nicht weiter? Start im Februar 2027.">
+<meta property="og:image" content="/wl-h1.jpg">
+<link rel="icon" href="/logo.png">
+<title>Groundset Warteliste</title>
+<style>
+/* VOICE everyday-premium, calm and direct like the coach
+   IDEA the Groundset app itself: espresso ground, gold roots, glass tiles
+   PICTURE the logo growing (roots + sprout), then a real phone with the Heute screen
+   COLOUR espresso #231B14 to #342A20, champagne gold gradient, beige text
+   TYPE Sora for titles, Figtree for text
+   LAYOUT phone first: logo, title, email field, phone mock; wide: text left, phone right */
+@font-face{font-family:Sora;src:url(fonts/Sora-SemiBold.ttf);font-weight:500 600;font-display:swap}
+@font-face{font-family:Sora;src:url(fonts/Sora-Bold.ttf);font-weight:700;font-display:swap}
+@font-face{font-family:Figtree;src:url(fonts/Figtree-Regular.ttf);font-weight:400;font-display:swap}
+@font-face{font-family:Figtree;src:url(fonts/Figtree-Medium.ttf);font-weight:500;font-display:swap}
+@font-face{font-family:Figtree;src:url(fonts/Figtree-SemiBold.ttf);font-weight:600;font-display:swap}
+:root{color-scheme:dark;--bg:#1d1611;--bg2:#342A20;--ink:#f3e9d8;--beige:#cdbb9c;--mute:#a8957a;--g1:#f3d999;--g2:#c9a052;--g3:#9c7432;--glas:rgba(255,240,215,.06);--rand:rgba(232,205,150,.16)}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:radial-gradient(120% 80% at 50% 0%,#3a2e22 0%,var(--bg) 60%) fixed,var(--bg);color:var(--ink);font:16px/1.55 Figtree,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Sora,system-ui,sans-serif;letter-spacing:-.02em;margin:0}
+.gold{background:linear-gradient(135deg,var(--g1),var(--g2) 55%,var(--g3));-webkit-background-clip:text;background-clip:text;color:transparent}
+.wrap{max-width:1120px;margin:0 auto;padding:0 max(20px,env(safe-area-inset-left,0px))}
+.netz{position:fixed;inset:0;pointer-events:none;opacity:.5;z-index:0}
+main{position:relative;z-index:1}
+.kopf{display:flex;align-items:center;gap:10px;padding-top:22px}
+.kopf span{font-family:Sora;font-weight:700;letter-spacing:.06em;font-size:15px}
+.kopf span b{font-weight:700}
+.first{display:grid;gap:28px;padding:26px 0 40px}
+@media(min-width:880px){.first{grid-template-columns:minmax(0,1.05fr) minmax(0,.95fr);align-items:center;padding:56px 0 64px}}
+.logo{width:96px;height:96px;display:block;margin-bottom:18px}
+h1{font-size:clamp(34px,7.6vw,52px);line-height:1.06;text-wrap:balance}
+.unter{font-size:17px;color:var(--beige);margin:16px 0 26px;max-width:34em}
+form{display:flex;flex-wrap:wrap;gap:10px;max-width:480px}
+input[type=email]{flex:1 1 220px;height:54px;border-radius:27px;border:1px solid var(--rand);background:rgba(255,240,215,.07);color:var(--ink);font:16px Figtree,sans-serif;padding:0 22px}
+input::placeholder{color:#8f7d64}
+input[type=email]:focus{outline:2px solid var(--g2);outline-offset:2px}
+button{height:54px;border:0;border-radius:27px;padding:0 26px;font:600 16px Sora,sans-serif;color:#2a1f14;background:linear-gradient(135deg,var(--g1),var(--g2));cursor:pointer}
+button:focus-visible{outline:2px solid var(--g1);outline-offset:3px}
+.einw{flex-basis:100%;margin:4px 0 0;font-size:13.5px;color:var(--mute)}
+.einw label{display:flex;gap:10px;align-items:flex-start;cursor:pointer}
+.einw input{flex:none;width:20px;height:20px;padding:0;border-radius:4px;margin:1px 0 0;accent-color:#c9a052}
+.einw a{color:var(--beige)}
+.fehler{color:#e8a184;font-size:14px;flex-basis:100%;margin:2px 0 0}
+.klein{font-size:13.5px;color:var(--mute);margin-top:12px}
+.danke{display:none;max-width:480px;border-radius:26px;padding:20px 22px;background:var(--glas);border:1px solid var(--rand)}
+.danke h3{font-size:20px;margin-bottom:6px}
+.danke p{margin:0;color:var(--beige)}
+.fertig form,.fertig .klein{display:none}
+.fertig .danke{display:block;animation:rein .6s ease both}
+@keyframes rein{from{opacity:0;transform:translateY(10px)}}
+/* phone */
+.handy{justify-self:center;width:min(330px,88vw);border-radius:46px;padding:10px;background:linear-gradient(160deg,#4a3b2c,#16110c);box-shadow:0 30px 60px rgba(0,0,0,.45),inset 0 0 0 1px rgba(255,230,190,.12)}
+.screen{border-radius:37px;overflow:hidden;aspect-ratio:390/844;background:#231B14}
+.screen img{display:block;width:100%;height:100%;object-fit:cover}
+.notch{position:absolute;top:10px;left:50%;transform:translateX(-50%);width:92px;height:24px;border-radius:14px;background:#0d0a07}
+.zeit{position:absolute;top:13px;left:26px;font:600 13px Sora}
+.hallo{display:flex;justify-content:space-between;align-items:center}
+.hallo b{font:600 19px Sora}
+.ava{width:28px;height:28px;border-radius:50%;background:var(--glas);border:1px solid var(--rand);display:grid;place-items:center;font:600 12px Sora;color:var(--g1)}
+.coach{border-radius:22px;padding:12px;background:var(--glas);border:1px solid var(--rand);display:flex;gap:10px}
+.coach img{width:36px;height:36px;border-radius:50%;flex:none;object-fit:cover}
+.coach p{margin:0;line-height:1.4;color:var(--ink)}
+.coach small{display:block;color:var(--g1);font:600 11px Sora;margin-bottom:2px}
+.held{border-radius:22px;padding:13px;background:linear-gradient(140deg,#f3dfae,#d6b06a);color:#2a1f14;display:flex;align-items:center;gap:12px}
+.held svg{flex:none}
+.held b{font:700 22px Sora;display:block;line-height:1}
+.held span{font-size:12px;opacity:.8}
+.reihe{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.kachel{border-radius:20px;padding:11px;background:var(--glas);border:1px solid var(--rand)}
+.kachel small{display:block;color:var(--mute);font-size:11px}
+.kachel b{font:600 13px Sora}
+.striche{display:flex;gap:3px;margin-top:7px}
+.striche i{flex:1;height:5px;border-radius:3px;background:rgba(255,240,215,.12)}
+.striche i.an{background:linear-gradient(90deg,var(--g1),var(--g2))}
+.wurzel{flex:1;border-radius:20px;background:var(--glas);border:1px solid var(--rand);position:relative;overflow:hidden;min-height:90px}
+.wurzel svg{position:absolute;inset:0;width:100%;height:100%}
+/* sections */
+.band{padding-top:44px;padding-bottom:44px}
+.drei{display:grid;gap:14px}
+@media(min-width:760px){.drei{grid-template-columns:repeat(3,minmax(0,1fr))}}
+.zwei{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;margin-top:22px}
+.zwei figure{margin:0;display:grid;gap:12px;justify-items:center}
+.zwei figcaption{color:var(--beige);font-size:15px;text-align:center;max-width:22em}
+.handy.klein2{width:min(300px,100%);border-radius:clamp(26px,6vw,44px);padding:clamp(6px,1.5vw,10px)}
+.klein2 .screen{border-radius:clamp(21px,5vw,35px)}
+.wahl{display:inline-flex;gap:4px;padding:4px;border-radius:22px;background:rgba(0,0,0,.25);border:1px solid var(--rand);margin-bottom:12px;flex-wrap:wrap}
+.wahl button{height:36px;padding:0 14px;border-radius:18px;background:transparent;color:var(--beige);font:600 14px Figtree,sans-serif}
+.wahl button[aria-pressed=true]{background:linear-gradient(135deg,var(--g1),var(--g2));color:#2a1f14}
+.wahl em{font-style:normal;font-weight:500;font-size:12px;opacity:.85;margin-left:4px}
+.bonus{margin-top:14px;border-radius:22px;padding:14px 18px;background:linear-gradient(135deg,var(--g1),var(--g2));color:#2a1f14;display:flex;flex-wrap:wrap;gap:4px 12px;align-items:baseline}
+.bonus b{font:700 16px Sora}
+.punkt{border-radius:28px;padding:22px;background:var(--glas);border:1px solid var(--rand)}
+.punkt svg{display:block;margin-bottom:14px}
+.punkt h3{font-size:19px;margin-bottom:6px}
+.punkt p{margin:0;color:var(--beige)}
+h2{font-size:clamp(26px,5vw,36px);line-height:1.1;margin-bottom:18px;text-wrap:balance}
+.vier{display:flex;flex-wrap:wrap;gap:8px;margin-top:18px}
+.vier span{border-radius:20px;padding:8px 15px;border:1px solid var(--rand);color:var(--beige);font-size:15px}
+.preise{display:grid;gap:14px}
+@media(min-width:760px){.preise{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.preis{border-radius:28px;padding:22px;background:var(--glas);border:1px solid var(--rand)}
+.preis h3{font-size:18px;margin-bottom:8px;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.preis h3 small{font:500 12px Figtree;color:var(--beige);border:1px solid var(--rand);border-radius:12px;padding:2px 9px}
+.preis b{font:700 30px Sora;display:block;margin-bottom:6px;white-space:nowrap}
+.preis b span{font:500 15px Figtree;color:var(--mute)}
+.preis p{margin:0;color:var(--beige)}
+.preis.plus b{color:var(--g1)}
+.von{display:grid;gap:18px;align-items:center;border-radius:30px;padding:26px;background:linear-gradient(140deg,rgba(243,217,153,.12),rgba(255,240,215,.04));border:1px solid var(--rand)}
+@media(min-width:760px){.von{grid-template-columns:auto minmax(0,1fr)}}
+.von .kreis{width:74px;height:74px;border-radius:50%;display:grid;place-items:center;font:700 28px Sora;color:#2a1f14;background:linear-gradient(135deg,var(--g1),var(--g2))}
+.von p{margin:0;color:var(--beige);max-width:40em}
+.von b{color:var(--ink)}
+.schluss{text-align:left}
+footer{padding:30px 0 calc(30px + env(safe-area-inset-bottom,0px));color:var(--mute);font-size:14px;display:flex;flex-wrap:wrap;gap:18px;border-top:1px solid var(--rand)}
+footer a{color:var(--beige)}
+/* logo growth */
+.wl path{stroke-dasharray:1;stroke-dashoffset:1;animation:wachs 1.6s ease forwards}
+.wl .t{animation-delay:1.1s}
+@keyframes wachs{to{stroke-dashoffset:0}}
+@media(prefers-reduced-motion:reduce){.wl path{animation:none;stroke-dashoffset:0}.fertig .danke{animation:none}}
+</style>
+</head>
+<body>
+<svg class="netz" aria-hidden="true" id="netz"></svg>
+<main>
+<div class="wrap">
+  <div class="kopf">
+    <svg width="26" height="26" viewBox="0 0 64 64" aria-hidden="true"><path d="M8 36H56" stroke="#c9a052" stroke-width="3" stroke-linecap="round"/><path d="M32 36v-14M32 26c-6-1-9-5-10-10 6 0 9 4 10 10zm0-4c4-1 7-5 8-9-5 0-8 4-8 9z" stroke="#f3d999" stroke-width="3" fill="none" stroke-linecap="round"/><path d="M32 36v10M32 42l-8 8M32 40l9 9M24 50l-6 4M41 49l5 6" stroke="#9c7432" stroke-width="2.5" fill="none" stroke-linecap="round"/></svg>
+    <span>GROUND<b class="gold">SET</b></span>
+  </div>
+
+  <section class="first" id="oben">
+    <div>
+      <svg class="logo wl" viewBox="0 0 120 120" aria-hidden="true">
+        <defs><linearGradient id="lg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f3d999"/><stop offset="1" stop-color="#b8893a"/></linearGradient></defs>
+        <path pathLength="1" d="M14 66H106" stroke="#c9a052" stroke-width="3" stroke-linecap="round" fill="none"/>
+        <path pathLength="1" d="M60 66v20l-14 14l-10 6M60 80l16 14l6 10M60 90l-4 18M46 100l-14-2M76 94l14-2" stroke="#9c7432" stroke-width="3" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+        <path class="t" pathLength="1" d="M60 66V38M60 48c-12-2-18-10-19-20 12 1 18 9 19 20zM60 42c8-2 13-9 15-18-10 1-15 8-15 18z" stroke="url(#lg)" stroke-width="3.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+      </svg>
+      <h1>Du weißt, was zu tun ist. <span class="gold">Und kommst trotzdem nicht weiter?</span></h1>
+      <p class="unter">Groundset sieht dein Training, Essen, Schlaf und deinen Kopf zusammen, zeigt dir, woran es wirklich hängt, und macht dich Schritt für Schritt selbstständig.</p>
+      <form id="f" novalidate>
+        <label for="mail" style="position:absolute;left:-9999px">E-Mail-Adresse</label>
+        <input id="mail" type="email" inputmode="email" autocomplete="email" placeholder="Deine E-Mail-Adresse" required>
+        <button type="submit">Auf die Warteliste</button>
+        <p class="einw"><label><input type="checkbox" required class="ja"><span>Ich möchte per E-Mail Bescheid bekommen, wenn Groundset startet. Abmelden geht jederzeit. Mehr in der <a href="/datenschutz">Datenschutzerklärung</a>.</span></label></p>
+      </form>
+      <p class="klein" id="hinweis">Start im Februar 2027. Wer auf der Liste steht, kommt ein paar Wochen früher rein und bekommt den ersten Monat Plus kostenlos. Die App selbst ist kostenlos.</p>
+      <div class="danke" role="status">
+        <h3 class="gold">Du bist dabei.</h3>
+        <p>Sobald dein früher Zugang bereit ist, bekommst du eine Mail. Dein erster Monat Plus ist für dich reserviert. Bis dahin: Schreib dir auf, woran du gerade festhängst.</p>
+      </div>
+    </div>
+
+    <div class="handy" aria-label="So sieht die App aus">
+      <div class="screen"><img src="wl-h1.jpg" alt="Heute-Seite der App mit Coach, Heute dran und Fokus der Woche"></div>
+    </div>
+  </section>
+</div>
+
+<div class="wrap band">
+  <h2>Ein Coach, der alles <span class="gold">zusammen</span> sieht.</h2>
+  <div class="drei">
+    <div class="punkt">
+      <svg width="40" height="40" viewBox="0 0 40 40" aria-hidden="true"><circle cx="14" cy="16" r="9" fill="none" stroke="#f3d999" stroke-width="2.5"/><circle cx="26" cy="16" r="9" fill="none" stroke="#c9a052" stroke-width="2.5"/><circle cx="20" cy="26" r="9" fill="none" stroke="#9c7432" stroke-width="2.5"/></svg>
+      <h3>Alles an einem Ort</h3>
+      <p>Training, Ernährung, Schlaf und Mindset. Jeden Tag ein Check-in in 30 Sekunden, keine fünf Apps mehr.</p>
+    </div>
+    <div class="punkt">
+      <svg width="40" height="40" viewBox="0 0 40 40" aria-hidden="true"><path d="M20 4v20M20 24l-9 10M20 24l9 10M20 16l-7 5" stroke="#f3d999" stroke-width="2.5" fill="none" stroke-linecap="round"/><circle cx="20" cy="24" r="4" fill="#c9a052"/></svg>
+      <h3>Zeigt, woran es hängt</h3>
+      <p>Der Coach erkennt deine Muster und sagt dir ehrlich, welcher Bereich gerade alles andere bremst.</p>
+    </div>
+    <div class="punkt">
+      <svg width="40" height="40" viewBox="0 0 40 40" aria-hidden="true"><path d="M8 32h24M20 32V14M20 20c-6-1-9-5-9-10 6 0 9 4 9 10zM20 17c4-1 7-5 7-9-5 0-7 4-7 9z" stroke="#f3d999" stroke-width="2.5" fill="none" stroke-linecap="round"/></svg>
+      <h3>Macht dich selbstständig</h3>
+      <p>Ziel ist nicht, dass du die App für immer brauchst. Du lernst, deine eigenen Signale zu lesen.</p>
+    </div>
+  </div>
+    <div class="zwei">
+    <figure><div class="handy klein2"><div class="screen"><img src="wl-c1.jpg" alt="Antwort des Coaches nach dem Check-in" loading="lazy"></div></div><figcaption>Nach dem Check-in sagt dir der Coach, woran es heute hängt.</figcaption></figure>
+    <figure><div class="handy klein2"><div class="screen"><img src="wl-h2.jpg" alt="Fundament-Seite mit den vier Bereichen an den Wurzeln" loading="lazy"></div></div><figcaption>Dein Fundament: alle Bereiche auf einen Blick.</figcaption></figure>
+  </div>
+  <div class="vier"><span>Kein Kalorienzählen</span><span>Kein Schema F</span><span>Kostenlos nutzbar</span></div>
+</div>
+
+<div class="wrap band">
+  <h2>Kostenlos starten. <span class="gold">Mehr, wenn du willst.</span></h2>
+  <div class="preise">
+    <div class="preis"><h3>Groundset</h3><b>0 €</b><p>Die App zum Loslegen, ohne Ablaufdatum.</p></div>
+    <div class="preis plus"><h3>Groundset Plus <small>freiwillig</small></h3><div class="wahl" role="group" aria-label="Zahlweise"><button type="button" id="z-m" aria-pressed="false">Monatlich</button><button type="button" id="z-j" aria-pressed="true">Jährlich <em>2 Monate gratis</em></button></div><b id="pr">79,99 € <span id="pe">im Jahr</span></b><p id="pt">Das sind 6,67 € im Monat. Für alle, die noch tiefer einsteigen wollen.</p></div>
+  </div>
+  <div class="bonus"><b>Warteliste-Bonus</b><span>Trag dich ein und dein erster Monat Plus ist kostenlos.</span></div>
+</div>
+
+<div class="wrap band schluss">
+  <h2>Bau dein Fundament <span class="gold">fürs Leben.</span></h2>
+  <form id="f2" novalidate>
+    <label for="mail2" style="position:absolute;left:-9999px">E-Mail-Adresse</label>
+    <input id="mail2" type="email" inputmode="email" autocomplete="email" placeholder="Deine E-Mail-Adresse" required>
+    <button type="submit">Platz sichern</button>
+    <p class="einw"><label><input type="checkbox" required class="ja"><span>Ich möchte per E-Mail Bescheid bekommen, wenn Groundset startet. Abmelden geht jederzeit. Mehr in der <a href="/datenschutz">Datenschutzerklärung</a>.</span></label></p>
+  </form>
+  <p class="klein">Kostenlos eintragen, jederzeit wieder austragen.</p>
+</div>
+
+<div class="wrap"><footer><span>Groundset</span><a href="/impressum">Impressum</a><a href="/datenschutz">Datenschutz</a><span>Bilder: echte App mit Testnutzer „Jonas“</span></footer></div>
+</main>
+<script>
+{
+const zw=k=>{const j=k==='j';document.getElementById('z-j').setAttribute('aria-pressed',j);document.getElementById('z-m').setAttribute('aria-pressed',!j);document.getElementById('pr').firstChild.nodeValue=j?'79,99 € ':'9,99 € ';document.getElementById('pe').textContent=j?'im Jahr':'im Monat';document.getElementById('pt').textContent=j?'Das sind 6,67 € im Monat. Für alle, die noch tiefer einsteigen wollen.':'Monatlich kündbar. Für alle, die noch tiefer einsteigen wollen.'};
+document.getElementById('z-m').addEventListener('click',()=>zw('m'));document.getElementById('z-j').addEventListener('click',()=>zw('j'));
+const ok=v=>/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v);
+const fertig=async e=>{e.preventDefault();const f=e.target,i=f.querySelector('input[type=email]'),c=f.querySelector('.ja'),b=f.querySelector('button[type=submit]');
+f.querySelector('.fehler')?.remove();const zeig=t=>{const p=document.createElement('p');p.className='fehler';p.textContent=t;f.appendChild(p)};
+const v=i.value.trim();if(!ok(v)){i.focus();i.setAttribute('aria-invalid','true');zeig('Bitte gib eine gültige E-Mail-Adresse ein.');return}
+if(!c.checked){c.focus();zeig('Bitte setz den Haken, damit wir dir schreiben dürfen.');return}
+b.disabled=true;try{const r=await fetch('/api/eintragen',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({email:v,zustimmung:true,quelle:new URLSearchParams(location.search).get('von')||''})});
+if(!r.ok)throw 0;document.getElementById('oben').classList.add('fertig');window.scrollTo({top:0,behavior:'smooth'})}catch(_){zeig('Das hat gerade nicht geklappt. Versuch es gleich noch einmal.')}finally{b.disabled=false}};
+document.getElementById('f').addEventListener('submit',fertig);
+document.getElementById('f2').addEventListener('submit',fertig);
+let s=7;const r=()=>(s=s*16807%2147483647)/2147483647;
+const wurzeln=(svg,W,H,x0,y0,n,len)=>{let p='';for(let k=0;k<n;k++){let x=x0,y=y0,a=Math.PI/2+(r()-.5)*1.6,d=`M${x} ${y}`;for(let j=0;j<6;j++){a+=(r()-.5)*.6;x+=Math.cos(a)*len*(1-j*.08);y+=Math.sin(a)*len*(1-j*.08);d+=` L${x.toFixed(1)} ${y.toFixed(1)}`}p+=`<path d="${d}" fill="none" stroke="url(#wg)" stroke-width="${(2.4-k*.12).toFixed(2)}" stroke-linecap="round" stroke-linejoin="round" opacity="${(.9-k*.05).toFixed(2)}"/>`}return p};
+const netz=document.getElementById('netz');
+const zeichneNetz=()=>{const W=innerWidth,H=innerHeight;s=3;netz.setAttribute('viewBox',`0 0 ${W} ${H}`);netz.innerHTML=`<defs><linearGradient id="wg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#c9a052" stop-opacity=".35"/><stop offset="1" stop-color="#c9a052" stop-opacity="0"/></linearGradient></defs>`+wurzeln(netz,W,H,W*.82,-10,7,H/6)+wurzeln(netz,W,H,W*.1,-10,4,H/8)};
+zeichneNetz();addEventListener('resize',zeichneNetz);
+}
+</script>
+</body>
+</html>

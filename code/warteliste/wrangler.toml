@@ -1,0 +1,11 @@
+name = "groundset-warteliste"
+main = "src/worker.js"
+compatibility_date = "2026-11-01"
+
+[assets]
+directory = "public"
+binding = "ASSETS"
+
+[[kv_namespaces]]
+binding = "WARTELISTE"
+id = "57739d76cf754516bc39ca20fc7617ff"
