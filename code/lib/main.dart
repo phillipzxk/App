@@ -36,6 +36,8 @@ import 'privatcoach/privatcoach_dienst.dart';
 import 'konto/konto_einstellungen.dart';
 import 'konto/konto_flow.dart';
 import 'konto/konto_web.dart';
+import 'datenschutz/einwilligung.dart';
+import 'ui/coach_widgets.dart' show CoachPage;
 import 'konto/sicherung.dart';
 import 'onboarding/onboarding_evaluator.dart';
 import 'onboarding/onboarding_flow.dart';
@@ -59,6 +61,7 @@ void main() {
   final kontoStore = LocalKontoStore();
   runApp(
     CoachApp(
+      einwilligungFragen: true,
       store: LocalProfileStore(),
       diary: LocalDiaryStore(),
       feed: LocalFeedStore(),
@@ -110,7 +113,11 @@ class CoachApp extends StatelessWidget {
     this.schritte = const KeinZaehler(),
     this.schrittWahl,
     this.privatcoach,
+    this.einwilligungFragen = false,
   });
+
+  /// Ask for consent once (vault Umsetzung/Einwilligung.md). Off in tests.
+  final bool einwilligungFragen;
 
   /// Real steps for the alarm task (vault Umsetzung/Echter Wecker).
   final SchrittZaehler schritte;
@@ -195,6 +202,7 @@ class _StartGateState extends State<StartGate> {
   late bool _splashing = widget.app.splash > Duration.zero;
   Timer? _splashTimer;
   Konto? _konto;
+  Einwilligung? _einwilligung;
   bool _schonKonto = false;
   final _erinnerungenNeu = ValueNotifier<int>(0);
   final _kalenderNeu = ValueNotifier<int>(0);
@@ -407,6 +415,9 @@ class _StartGateState extends State<StartGate> {
       }
     }
     final profile = await widget.app.store.load();
+    final einwilligung = widget.app.einwilligungFragen
+        ? await ladeEinwilligung()
+        : null;
     var abo = await _aboStore.load();
     if (profile.isOnboarded && abo.gratisSeit == null) {
       abo = abo.gestartet(widget.app.clock());
@@ -428,6 +439,7 @@ class _StartGateState extends State<StartGate> {
         'Ausstrahlung': ?ausVor,
       };
       _profile = profile;
+      _einwilligung = einwilligung;
       _konto = konto;
       _abo = abo;
       _checkedInToday = checkIns.any((c) => dayKey(c.datum) == today);
@@ -506,10 +518,33 @@ class _StartGateState extends State<StartGate> {
       return OnboardingFlow(
         store: widget.app.store,
         evaluator: widget.app.evaluator,
-        onFinished: (p) => setState(() => _profile = p),
+        fragEinwilligung:
+            widget.app.einwilligungFragen && _einwilligung == null,
+        onFinished: (p) async {
+          final e = widget.app.einwilligungFragen
+              ? await ladeEinwilligung()
+              : null;
+          if (mounted) {
+            setState(() {
+              _profile = p;
+              _einwilligung = e;
+            });
+          }
+        },
         onSchonKonto: dienst == null
             ? null
             : () => setState(() => _schonKonto = true),
+      );
+    }
+    // Users from before the consent screen are asked once, too.
+    if (widget.app.einwilligungFragen && _einwilligung == null) {
+      return CoachPage(
+        dark: true,
+        glas: true,
+        child: EinwilligungSeite(
+          clock: widget.app.clock,
+          onFertig: (e) => setState(() => _einwilligung = e),
+        ),
       );
     }
     // Account right after the questionnaire, before the first check-in.

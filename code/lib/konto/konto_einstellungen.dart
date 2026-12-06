@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../ui/umbau.dart';
 import '../beta/beta.dart';
+import '../datenschutz/einwilligung.dart';
 
 import '../bereiche/glas.dart';
 import '../erinnerungen/erinnerung_dienst.dart';
@@ -291,6 +292,68 @@ class _KontoEinstellungenState extends State<KontoEinstellungen>
     ),
   );
 
+  /// Consent dates, "Kein Arzt-Ersatz" and how to take it back (vault
+  /// Umsetzung/Einwilligung.md).
+  Future<void> _datenschutz() async {
+    final e = await ladeEinwilligung();
+    if (!mounted) return;
+    String datum(DateTime? d) =>
+        d == null ? 'noch nicht' : 'erlaubt seit ${d.day}.${d.month}.${d.year}';
+    await Navigator.of(context).push(
+      MaterialPageRoute<void>(
+        builder: (_) => KontoHintergrund(
+          lichtY: 0,
+          child: ListView(
+            children: [
+              Align(
+                alignment: Alignment.centerLeft,
+                child: Padding(
+                  padding: const EdgeInsets.only(bottom: 8),
+                  child: const ZurueckPille(label: 'Einstellungen'),
+                ),
+              ),
+              GoldSchrift('Datenschutz', style: _titelStil),
+              const SizedBox(height: 16),
+              GlasBox(
+                padding: EdgeInsets.zero,
+                child: Column(
+                  children: [
+                    _Zeile(
+                      titel: 'Gesundheitsdaten',
+                      hinten: datum(e?.gesundheit),
+                    ),
+                    _Zeile(titel: 'KI-Coach (Anthropic)', hinten: datum(e?.ki)),
+                  ],
+                ),
+              ),
+              const SizedBox(height: 14),
+              GlasBox(
+                child: Text(
+                  'Deine Daten liegen auf deinem Handy und mit Konto '
+                  'verschlüsselt auf einem Server in Frankfurt. Für die '
+                  'Antworten des Coaches gehen deine Einträge verschlüsselt an '
+                  'Anthropic (USA) und werden dort nicht zum Training der KI '
+                  'genutzt. Nichts wird verkauft oder für Werbung genutzt.\n\n'
+                  'Widerrufen: „Konto und alle Daten löschen“ ganz unten in den '
+                  'Einstellungen. Vorher kannst du deine Daten herunterladen.',
+                  style: Glas.tSoft.copyWith(fontSize: 14),
+                ),
+              ),
+              const SizedBox(height: 14),
+              GlasBox(
+                art: GlasArt.gold,
+                child: Text(
+                  'Kein Arzt-Ersatz. $keinArztText',
+                  style: Glas.tSoft.copyWith(fontSize: 14),
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
   static const _titelStil = TextStyle(
     fontFamily: 'Sora',
     fontWeight: FontWeight.w700,
@@ -576,15 +639,11 @@ class _KontoEinstellungenState extends State<KontoEinstellungen>
               onTap: _export,
             ),
             _Zeile(
+              key: const ValueKey('datenschutz'),
               titel: 'Datenschutz',
+              unter: 'Einwilligung, Kein Arzt-Ersatz',
               pfeil: true,
-              onTap: () => _textSeite(
-                'Datenschutz',
-                'Die Datenschutzerklärung kommt hier vor dem Start der Beta '
-                    'hin.\n\nKurz: Deine Daten liegen auf deinem Handy und '
-                    'verschlüsselt auf einem Server in Frankfurt. Sie werden '
-                    'nicht verkauft und nicht für Werbung genutzt.',
-              ),
+              onTap: _datenschutz,
             ),
             _Zeile(
               titel: 'Impressum',
