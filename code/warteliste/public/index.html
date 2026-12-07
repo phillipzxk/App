@@ -196,7 +196,7 @@ footer a{color:var(--beige)}
   <h2>Kostenlos starten. <span class="gold">Mehr, wenn du willst.</span></h2>
   <div class="preise">
     <div class="preis"><h3>Groundset</h3><b>0 €</b><p>Die App zum Loslegen, ohne Ablaufdatum.</p></div>
-    <div class="preis plus"><h3>Groundset Plus <small>freiwillig</small></h3><div class="wahl" role="group" aria-label="Zahlweise"><button type="button" id="z-m" aria-pressed="false">Monatlich</button><button type="button" id="z-j" aria-pressed="true">Jährlich <em>2 Monate gratis</em></button></div><b id="pr">79,99 € <span id="pe">im Jahr</span></b><p id="pt">Das sind 6,67 € im Monat. Für alle, die noch tiefer einsteigen wollen.</p></div>
+    <div class="preis plus"><h3>Groundset Plus <small>freiwillig</small></h3><div class="wahl" role="group" aria-label="Zahlweise"><button type="button" id="z-m" aria-pressed="false">Monatlich</button><button type="button" id="z-j" aria-pressed="true">Jährlich <em>50 % gespart</em></button></div><b id="pr">59,99 € <span id="pe">im Jahr</span></b><p id="pt">Das sind 5 € im Monat. Für alle, die noch tiefer einsteigen wollen.</p></div>
   </div>
   <div class="bonus"><b>Warteliste-Bonus</b><span>Trag dich ein und dein erster Monat Plus ist kostenlos.</span></div>
 </div>
@@ -216,7 +216,7 @@ footer a{color:var(--beige)}
 </main>
 <script>
 {
-const zw=k=>{const j=k==='j';document.getElementById('z-j').setAttribute('aria-pressed',j);document.getElementById('z-m').setAttribute('aria-pressed',!j);document.getElementById('pr').firstChild.nodeValue=j?'79,99 € ':'9,99 € ';document.getElementById('pe').textContent=j?'im Jahr':'im Monat';document.getElementById('pt').textContent=j?'Das sind 6,67 € im Monat. Für alle, die noch tiefer einsteigen wollen.':'Monatlich kündbar. Für alle, die noch tiefer einsteigen wollen.'};
+const zw=k=>{const j=k==='j';document.getElementById('z-j').setAttribute('aria-pressed',j);document.getElementById('z-m').setAttribute('aria-pressed',!j);document.getElementById('pr').firstChild.nodeValue=j?'59,99 € ':'9,99 € ';document.getElementById('pe').textContent=j?'im Jahr':'im Monat';document.getElementById('pt').textContent=j?'Das sind 5 € im Monat. Für alle, die noch tiefer einsteigen wollen.':'Monatlich kündbar. Für alle, die noch tiefer einsteigen wollen.'};
 document.getElementById('z-m').addEventListener('click',()=>zw('m'));document.getElementById('z-j').addEventListener('click',()=>zw('j'));
 const ok=v=>/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v);
 const fertig=async e=>{e.preventDefault();const f=e.target,i=f.querySelector('input[type=email]'),c=f.querySelector('.ja'),b=f.querySelector('button[type=submit]');

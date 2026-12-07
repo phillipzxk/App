@@ -9,6 +9,7 @@ import '../ui/coach_style.dart';
 import '../ui/coach_widgets.dart';
 import '../mindset/mindset_ui.dart' show CoachZeile;
 import '../konto/konto_ui.dart' show bewegungAn, KontoWortmarke, WachsendesLogo;
+import '../datenschutz/einwilligung.dart';
 import 'onboarding_evaluator.dart';
 import 'onboarding_questions.dart';
 import 'start_saetze.dart';
@@ -27,7 +28,12 @@ class OnboardingFlow extends StatefulWidget {
     required this.evaluator,
     required this.onFinished,
     this.onSchonKonto,
+    this.fragEinwilligung = false,
   });
+
+  /// Ask for consent (vault Umsetzung/Einwilligung.md) right after the
+  /// name, before the first question about health.
+  final bool fragEinwilligung;
 
   final ProfileStore store;
   final OnboardingEvaluator evaluator;
@@ -40,10 +46,11 @@ class OnboardingFlow extends StatefulWidget {
   State<OnboardingFlow> createState() => _OnboardingFlowState();
 }
 
-enum _Phase { name, questions, evaluating, summary }
+enum _Phase { name, einwilligung, questions, evaluating, summary }
 
 class _OnboardingFlowState extends State<OnboardingFlow> {
   _Phase _phase = _Phase.name;
+  bool _eingewilligt = false;
   int _index = 0;
   UserProfile _profile = const UserProfile();
   final _nameController = TextEditingController();
@@ -93,6 +100,12 @@ class _OnboardingFlowState extends State<OnboardingFlow> {
       glas: true,
       child: switch (_phase) {
         _Phase.name => _buildName(),
+        _Phase.einwilligung => EinwilligungSeite(
+          onFertig: (_) => setState(() {
+            _eingewilligt = true;
+            _phase = _Phase.questions;
+          }),
+        ),
         _Phase.questions => _buildQuestion(),
         _Phase.evaluating => const ReadingIndicator(
           text: 'Ich lese deine Antworten …',
@@ -159,7 +172,11 @@ class _OnboardingFlowState extends State<OnboardingFlow> {
           label: 'Weiter',
           onPressed: _nameController.text.trim().isEmpty
               ? null
-              : () => setState(() => _phase = _Phase.questions),
+              : () => setState(
+                  () => _phase = widget.fragEinwilligung && !_eingewilligt
+                      ? _Phase.einwilligung
+                      : _Phase.questions,
+                ),
         ),
         if (widget.onSchonKonto case final schon?) ...[
           const SizedBox(height: 6),

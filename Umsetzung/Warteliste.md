@@ -13,7 +13,7 @@ Kalt in den Store stellen bringt kaum Downloads. Bis zum Start (Februar 2027) sa
 
 ## Beschlüsse
 - Kein Absatz über Phillip als Autor von „Das Fundament“.
-- Preis steht drauf, aber klar als Option: **Groundset 0 €** (App kostenlos) und **Groundset Plus** freiwillig, **9,99 € im Monat** oder **79,99 € im Jahr** (2 Monate gratis, Vorschlag von Claude, noch zu bestätigen).
+- Preis steht drauf, aber klar als Option: **Groundset 0 €** (App kostenlos) und **Groundset Plus** freiwillig, **9,99 € im Monat** oder **59,99 € im Jahr** (5 € im Monat, wie in [[Abo]] beschlossen).
 - Bonus für die Warteliste: **erster Monat Plus kostenlos**, als goldenes Feld unter den Preisen.
 - Handy-Bilder sind echte Screenshots aus der App (Testnutzer „Jonas“, echter Check-in mit Live-Coach): Heute, Antwort vom Coach, Fundament.
 - Eintragen nur mit Haken (Einwilligung), keine Cookies, kein Tracking, Schriften lokal.
@@ -26,6 +26,6 @@ Kalt in den Store stellen bringt kaum Downloads. Bis zum Start (Februar 2027) sa
 
 ## Offen
 - Impressum und Datenschutz: Name, Adresse, E-Mail sind noch Platzhalter. **Vor dem Bewerben eintragen.**
-- Was steckt in Plus und was ist kostenlos? Vor dem Start klären (siehe [[Abo]]).
+- Kostenlos und Plus sind in [[Abo]] festgelegt: ohne Abo bleiben Eintragen, Check-in, Werte, Muster und der Sonntags-Satz; Plus = Coach jeden Tag und alle KI-Funktionen. Der Warteliste-Bonus (erster Monat Plus) muss beim Start technisch eingelöst werden.
 - Eigene Domain (z. B. groundset.de) später, dann auch Bestätigungs-Mail (Double-Opt-in) und Start-Mail an die Liste.
-- Jahrespreis bestätigen.
+
