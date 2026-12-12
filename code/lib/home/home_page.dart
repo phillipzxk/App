@@ -18,6 +18,8 @@ import '../feed/feed_store.dart';
 import '../feed/fokus.dart';
 import '../feed/kcal.dart';
 import '../feed/muster.dart';
+import '../teilen/teilen_daten.dart';
+import '../teilen/teilen_seite.dart';
 import '../future_me/future_me_data.dart';
 import '../future_me/future_me_page.dart';
 import '../planner/planner_data.dart';
@@ -1872,6 +1874,25 @@ class _HomePageState extends State<HomePage> {
     await _reload();
   }
 
+  /// Share page (vault Umsetzung/Teilen.md).
+  Future<void> _oeffneTeilen(TeilenArt start) {
+    final today = widget.clock();
+    final h = DateTime(today.year, today.month, today.day);
+    return Navigator.of(context).push(
+      MaterialPageRoute<void>(
+        builder: (_) => TeilenSeite(
+          woche: teilenWoche(_wurzeln(today), _checkIns, today),
+          von: h.subtract(const Duration(days: 6)),
+          bis: h,
+          streak: checkInStreak(_checkIns, today),
+          letzte7: lastSevenDays(_checkIns, today),
+          muster: teilenMuster(sichtbareMuster(_muster)),
+          start: start,
+        ),
+      ),
+    );
+  }
+
   Future<void> _oeffneMuster() => Navigator.of(context).push(
     MaterialPageRoute<void>(
       builder: (_) =>
@@ -2448,6 +2469,8 @@ class _HomePageState extends State<HomePage> {
       fundamentKey: _fundKachel,
       onOpenMuster: _oeffneMuster,
       bereiche: _wurzeln(today),
+      onTeilen: _oeffneTeilen,
+      wocheNummer: teilenWoche(const [], _checkIns, today).nummer,
       onFundament: () => _zeigeSeite(1),
       jubel: _jubel,
       jubelTick: _jubelTick,
