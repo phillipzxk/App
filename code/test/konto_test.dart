@@ -196,4 +196,42 @@ void main() {
     );
     expect(formatZuletzt(null, j), 'noch nie');
   });
+
+  testWidgets('settings: Datenschutz and Impressum pages', (tester) async {
+    await _open(tester);
+    await _mitCode(tester);
+    await tester.tap(find.byKey(const ValueKey('konto-weiter')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const ValueKey('konto-oeffnen')));
+    await tester.pumpAndSettle();
+    final liste = find
+        .descendant(
+          of: find.byType(KontoEinstellungen),
+          matching: find.byType(Scrollable),
+        )
+        .first;
+
+    await tester.scrollUntilVisible(
+      find.byKey(const ValueKey('datenschutz')),
+      200,
+      scrollable: liste,
+    );
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const ValueKey('datenschutz')));
+    await tester.pumpAndSettle();
+    expect(find.text('Kurz gesagt'), findsOneWidget);
+    expect(find.text('Gesundheitsdaten'), findsOneWidget);
+    await tester.scrollUntilVisible(
+      find.text('Wohin deine Daten gehen'),
+      200,
+      scrollable: find.byType(Scrollable).last,
+    );
+    expect(find.text('Wohin deine Daten gehen'), findsOneWidget);
+    Navigator.of(tester.element(find.text("Kurz gesagt"))).pop();
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.byKey(const ValueKey('impressum')));
+    await tester.pumpAndSettle();
+    expect(find.text('Angaben nach § 5 DDG'), findsOneWidget);
+  });
 }
