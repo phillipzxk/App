@@ -14,7 +14,6 @@ import 'coach_karte.dart';
 import 'heute_felder.dart';
 import 'fundament_seite.dart';
 import 'wurzelwerk.dart';
-import '../teilen/teilen_daten.dart';
 import '../teilen/teilen_seite.dart';
 
 /// Days in a row with a check-in, counted back from [today]. A day without
@@ -87,14 +86,10 @@ class TodayTab extends StatelessWidget {
     this.blatt = false,
     this.fundamentKey,
     this.onTeilen,
-    this.wocheNummer = 1,
   });
 
   /// Opens the share page on the given card (vault Umsetzung/Teilen.md).
   final ValueChanged<TeilenArt>? onTeilen;
-
-  /// Week of use, for "Woche N ist fertig" on Sunday.
-  final int wocheNummer;
 
   /// Today's focus is done: the sprout carries one more leaf.
   final bool blatt;
@@ -184,11 +179,6 @@ class TodayTab extends StatelessWidget {
   Widget build(BuildContext context) {
     final c = _todayCheckIn;
     final streak = checkInStreak(checkIns, today);
-    final anlass = teilenAnlass(
-      heute: today,
-      streak: streak,
-      eingecheckt: c != null,
-    );
     final m = muster;
     final felder = HeuteFelder(
       warum: c == null ? '' : warum.trim(),
@@ -288,19 +278,6 @@ class TodayTab extends StatelessWidget {
                 ],
               ),
             ),
-            if (onTeilen != null && anlass != null) ...[
-              const SizedBox(height: 12),
-              TeilenAnlassFeld(
-                anlass: anlass,
-                streak: streak,
-                wocheNummer: wocheNummer,
-                onTap: () => onTeilen!(
-                  anlass == TeilenAnlass.serie
-                      ? TeilenArt.serie
-                      : TeilenArt.woche,
-                ),
-              ),
-            ],
             if (aboTag == 6) ...[
               const SizedBox(height: 12),
               const MorgenKarte(),

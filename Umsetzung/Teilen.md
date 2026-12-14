@@ -19,8 +19,7 @@ Entschieden mit Phillip am 2026-12-12 ("Ja und eine Teilenoption allgemein"), En
 ## Wo man teilt
 
 - **Immer**: kleiner Teilen-Knopf oben rechts auf Heute (neben dem Konto-Knopf). Öffnet die Seite „Teilen“ mit allen Karten zum Wischen.
-- **Sonntags** nach dem Check-in: schmales Feld unter der Coach-Karte „Woche N ist fertig · Woche teilen“.
-- **Bei 7, 21, 30 und 100 Tagen am Stück**: dasselbe Feld mit „N Tage am Stück · Teilen“.
+- Kein eigenes Feld auf Heute: Das Feld unter der Coach-Karte (Sonntag und 7/21/30/100 Tage) hat Phillip am 2026-12-14 wieder rausgenommen („mehr verstecken, nicht so nervig offensichtlich“). Nur der kleine Knopf oben bleibt.
 - Der Knopf „Teilen“ öffnet das Teilen-Menü vom Handy (Instagram, TikTok, WhatsApp, Speichern). Wo es das nicht gibt, wird das Bild heruntergeladen.
 
 ## Noch nicht

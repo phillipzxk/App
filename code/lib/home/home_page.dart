@@ -2470,7 +2470,6 @@ class _HomePageState extends State<HomePage> {
       onOpenMuster: _oeffneMuster,
       bereiche: _wurzeln(today),
       onTeilen: _oeffneTeilen,
-      wocheNummer: teilenWoche(const [], _checkIns, today).nummer,
       onFundament: () => _zeigeSeite(1),
       jubel: _jubel,
       jubelTick: _jubelTick,
