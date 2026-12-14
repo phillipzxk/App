@@ -233,5 +233,24 @@ void main() {
     await tester.tap(find.byKey(const ValueKey('impressum')));
     await tester.pumpAndSettle();
     expect(find.text('Angaben nach § 5 DDG'), findsOneWidget);
+    Navigator.of(tester.element(find.text('Angaben nach § 5 DDG'))).pop();
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.byKey(const ValueKey('nutzungsbedingungen')));
+    await tester.pumpAndSettle();
+    expect(find.text('Kein Arzt-Ersatz'), findsOneWidget);
+    Navigator.of(tester.element(find.text('Kein Arzt-Ersatz'))).pop();
+    await tester.pumpAndSettle();
+
+    await tester.scrollUntilVisible(
+      find.byKey(const ValueKey('hilfe')),
+      200,
+      scrollable: liste,
+    );
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const ValueKey('hilfe')));
+    await tester.pumpAndSettle();
+    expect(find.text('Wie kündige ich Plus?'), findsOneWidget);
+    expect(find.byKey(const ValueKey('hilfe-feedback')), findsOneWidget);
   });
 }
