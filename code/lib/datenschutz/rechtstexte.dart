@@ -79,3 +79,75 @@ const impressumAbschnitte = <RechtsAbschnitt>[
     '$verantwortlichName, Anschrift wie oben',
   ]),
 ];
+
+/// Terms of use (draft 2026-12-12, Phillip "Ja" 2026-12-14). Written by
+/// Claude, to be checked by a legal-text service or lawyer before the
+/// launch together with the Impressum.
+const nutzungStand = 'Stand: Dezember 2026 · Es gilt deutsches Recht.';
+
+const nutzungAbschnitte = <RechtsAbschnitt>[
+  RechtsAbschnitt('Kurz gesagt', [
+    'Groundset ist ein Coach für deinen Alltag, kein Arzt. Die '
+        'Grundfunktionen sind kostenlos, Plus ist ein Abo, das du jederzeit '
+        'kündigen kannst.',
+  ]),
+  RechtsAbschnitt('Wer anbietet', [
+    '$verantwortlichName, $verantwortlichStrasse, $verantwortlichOrt, '
+        '$verantwortlichMail',
+  ]),
+  RechtsAbschnitt('Was Groundset ist', [
+    'Eine App, in der du deinen Tag einträgst. Ein KI-Coach gibt dir dazu '
+        'allgemeine Hinweise zu Training, Ernährung, Schlaf und Mindset.',
+    'Die Antworten schreibt eine KI. Sie kann sich irren.',
+  ]),
+  RechtsAbschnitt('Kein Arzt-Ersatz', [
+    'Groundset stellt keine Diagnosen und ersetzt keine Behandlung. Bei '
+        'Schmerzen, Krankheit oder Essstörungen geh bitte zum Arzt.',
+    'Nutzung ab 16 Jahren.',
+  ]),
+  RechtsAbschnitt('Kostenlos und Plus', [
+    'Eintragen, Check-in, Werte und Muster sind kostenlos. Plus kostet '
+        '9,99 € im Monat oder 59,99 € im Jahr, die ersten 7 Tage sind gratis.',
+    'Bezahlt und gekündigt wird über den App Store oder Google Play. Das Abo '
+        'verlängert sich automatisch, wenn du es nicht mindestens 24 Stunden '
+        'vor Ablauf kündigst.',
+  ]),
+  RechtsAbschnitt('Dein Konto', [
+    'Halte deinen Zugang für dich. Du kannst dein Konto jederzeit in den '
+        'Einstellungen löschen, dann sind alle Daten weg.',
+  ]),
+  RechtsAbschnitt('Was nicht erlaubt ist', [
+    'Die App missbrauchen, angreifen oder Inhalte hochladen, an denen du '
+        'keine Rechte hast.',
+  ]),
+  RechtsAbschnitt('Haftung', [
+    'Wir haften unbeschränkt bei Vorsatz und grober Fahrlässigkeit und bei '
+        'Schäden an Leben, Körper und Gesundheit. Sonst nur bei Verletzung '
+        'wesentlicher Pflichten und begrenzt auf den typischen Schaden.',
+  ]),
+  RechtsAbschnitt('Änderungen', [
+    'Ändern sich diese Bedingungen, sagen wir es dir vorher in der App.',
+  ]),
+];
+
+/// "Hilfe und Kontakt": the same page lives on the web under /hilfe/,
+/// because Apple asks for a support link.
+const hilfeKontakt =
+    'Fragen, Probleme oder Ideen: $verantwortlichMail. Wir antworten meist '
+    'innerhalb von 2 Tagen.';
+
+const hilfeFragen = <RechtsAbschnitt>[
+  RechtsAbschnitt('Wie kündige ich Plus?', [
+    'iPhone: Einstellungen › dein Name › Abonnements. Android: Google Play › '
+        'Abos.',
+  ]),
+  RechtsAbschnitt('Ich habe ein neues Handy.', [
+    'Melde dich mit derselben E-Mail an, dann kommt deine Sicherung zurück.',
+  ]),
+  RechtsAbschnitt('Wie lösche ich alles?', [
+    'Einstellungen › ganz unten „Konto und alle Daten löschen“.',
+  ]),
+  RechtsAbschnitt('Ist mein Coach ein Mensch?', [
+    'Nein, eine KI. Einen echten Coach kannst du dir zusätzlich dazuholen.',
+  ]),
+];

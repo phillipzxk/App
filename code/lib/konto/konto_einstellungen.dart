@@ -14,6 +14,7 @@ import '../feed/feed_store.dart';
 import '../kalender/kalender_dienst.dart';
 import '../kalender/kalender_logik.dart';
 import '../ui/coach_style.dart';
+import '../ui/coach_widgets.dart';
 import 'konto_daten.dart';
 import 'konto_dienst.dart';
 import 'konto_ui.dart';
@@ -329,7 +330,44 @@ class _KontoEinstellungenState extends State<KontoEinstellungen>
     );
   }
 
-  Future<void> _impressum() => Navigator.of(context).push(
+  Future<void> _impressum() => _rechtsSeite('Impressum', impressumAbschnitte);
+
+  Future<void> _nutzung() => _rechtsSeite(
+    'Nutzungsbedingungen',
+    nutzungAbschnitte,
+    fuss: nutzungStand,
+  );
+
+  Future<void> _hilfe() => _rechtsSeite(
+    'Hilfe und Kontakt',
+    hilfeFragen,
+    oben: [
+      GlasBox(
+        child: Text(hilfeKontakt, style: Glas.tSoft.copyWith(fontSize: 14)),
+      ),
+      const SizedBox(height: 12),
+      Builder(
+        builder: (context) => MainButton(
+          key: const ValueKey('hilfe-feedback'),
+          label: 'Feedback in der App senden',
+          onPressed: () => Navigator.of(context).push(
+            MaterialPageRoute<void>(
+              builder: (_) => FeedbackSeite(name: widget.name.trim()),
+            ),
+          ),
+        ),
+      ),
+      const SizedBox(height: 6),
+    ],
+  );
+
+  /// One page of legal or help text in the settings look.
+  Future<void> _rechtsSeite(
+    String titel,
+    List<RechtsAbschnitt> abschnitte, {
+    List<Widget> oben = const [],
+    String? fuss,
+  }) => Navigator.of(context).push(
     MaterialPageRoute<void>(
       builder: (_) => KontoHintergrund(
         lichtY: 0,
@@ -342,11 +380,18 @@ class _KontoEinstellungenState extends State<KontoEinstellungen>
                 child: const ZurueckPille(label: 'Einstellungen'),
               ),
             ),
-            GoldSchrift('Impressum', style: _titelStil),
-            for (final a in impressumAbschnitte) ...[
+            GoldSchrift(titel, style: _titelStil),
+            const SizedBox(height: 14),
+            ...oben,
+            for (final a in abschnitte) ...[
               const SizedBox(height: 14),
               _RechtsBox(a),
             ],
+            if (fuss != null)
+              Padding(
+                padding: const EdgeInsets.fromLTRB(4, 14, 4, 30),
+                child: Text(fuss, style: Glas.tSoft.copyWith(fontSize: 12)),
+              ),
           ],
         ),
       ),
@@ -645,10 +690,25 @@ class _KontoEinstellungenState extends State<KontoEinstellungen>
               onTap: _datenschutz,
             ),
             _Zeile(
+              key: const ValueKey('nutzungsbedingungen'),
+              titel: 'Nutzungsbedingungen',
+              pfeil: true,
+              onTap: _nutzung,
+            ),
+            _Zeile(
               titel: 'Impressum',
               pfeil: true,
               key: const ValueKey('impressum'),
               onTap: _impressum,
+            ),
+          ]),
+          gruppe(.45, 'Hilfe', [
+            _Zeile(
+              key: const ValueKey('hilfe'),
+              titel: 'Hilfe und Kontakt',
+              unter: 'Häufige Fragen, schreib uns',
+              pfeil: true,
+              onTap: _hilfe,
             ),
           ]),
           gruppe(.5, null, [

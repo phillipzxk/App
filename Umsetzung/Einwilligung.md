@@ -34,3 +34,11 @@ Entwurf https://claude.ai/artifact/P9EK2o6YAm8tVwKPJbhgnz, Phillip „okay“. E
 ## Offen
 - Phillips Name, Adresse und E-Mail eintragen (App und [[Warteliste]]).
 - Vor dem Start einmal von einem Datenschutz-Generator oder Anwalt prüfen lassen.
+
+
+## Nutzungsbedingungen und Hilfe (2026-12-14)
+
+Phillip „Ja“ zum Entwurf vom 2026-12-12. In den Einstellungen unter „Deine Daten“ › Nutzungsbedingungen und unter „Hilfe“ › Hilfe und Kontakt (Kontakt, Feedback-Knopf, 4 häufige Fragen). Die Hilfe-Seite steht auch im Web unter /hilfe/, weil Apple einen Support-Link verlangt. Texte in `code/lib/datenschutz/rechtstexte.dart`.
+
+- Geschrieben von Claude, nicht von einem Anwalt. Vor dem Start zusammen mit Impressum und Datenschutz von einem Rechtstexte-Service oder Anwalt prüfen lassen.
+- „Käufe wiederherstellen“ kommt in die Hilfe, sobald die echte Bezahlung über Apple eingebaut ist.
