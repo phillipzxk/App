@@ -1,7 +1,7 @@
 ---
 thema: Einwilligung
 stand: 2026-12-06
-status: gebaut, wartet auf Phillips OK zum Übernehmen
+status: übernommen, Datenschutzerklärung gebaut
 ---
 
 # Einwilligung (Datenschutz vor dem Start)
@@ -28,5 +28,9 @@ Keine Extra-Schalter, keine Werbe-Einwilligung, kein Cookie-Banner (die App setz
 - `code/lib/konto/konto_einstellungen.dart` (Datenschutz-Seite)
 - Test `code/test/einwilligung_test.dart`
 
+## Datenschutzerklärung und Impressum (2026-12-07)
+Entwurf https://claude.ai/artifact/P9EK2o6YAm8tVwKPJbhgnz, Phillip „okay“. Einstellungen › Datenschutz zeigt unter den Einwilligungs-Daten die ganze Erklärung in kurzen Glas-Kästen (Kurz gesagt, Verantwortlich, Was gespeichert wird, Wohin: Supabase Frankfurt, Anthropic, Cloudflare, Resend, Firebase; was auf dem Handy bleibt, echter Coach, wie lange, Rechte). Einstellungen › Impressum mit Platzhaltern. Texte in `code/lib/datenschutz/rechtstexte.dart`, Name und Adresse dort an einer Stelle.
+
 ## Offen
-- Volle Datenschutzerklärung in der App (mit Platzhaltern für Name und Adresse).
+- Phillips Name, Adresse und E-Mail eintragen (App und [[Warteliste]]).
+- Vor dem Start einmal von einem Datenschutz-Generator oder Anwalt prüfen lassen.

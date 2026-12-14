@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../ui/umbau.dart';
 import '../beta/beta.dart';
 import '../datenschutz/einwilligung.dart';
+import '../datenschutz/rechtstexte.dart';
 
 import '../bereiche/glas.dart';
 import '../erinnerungen/erinnerung_dienst.dart';
@@ -268,30 +269,6 @@ class _KontoEinstellungenState extends State<KontoEinstellungen>
     widget.onGeloescht();
   }
 
-  void _textSeite(String titel, String text) => Navigator.of(context).push(
-    MaterialPageRoute<void>(
-      builder: (_) => KontoHintergrund(
-        lichtY: 0,
-        child: ListView(
-          children: [
-            Align(
-              alignment: Alignment.centerLeft,
-              child: Padding(
-                padding: const EdgeInsets.only(bottom: 8),
-                child: const ZurueckPille(label: 'Einstellungen'),
-              ),
-            ),
-            GoldSchrift(titel, style: _titelStil),
-            const SizedBox(height: 16),
-            GlasBox(
-              child: Text(text, style: Glas.tSoft.copyWith(fontSize: 14)),
-            ),
-          ],
-        ),
-      ),
-    ),
-  );
-
   /// Consent dates, "Kein Arzt-Ersatz" and how to take it back (vault
   /// Umsetzung/Einwilligung.md).
   Future<void> _datenschutz() async {
@@ -326,19 +303,10 @@ class _KontoEinstellungenState extends State<KontoEinstellungen>
                   ],
                 ),
               ),
-              const SizedBox(height: 14),
-              GlasBox(
-                child: Text(
-                  'Deine Daten liegen auf deinem Handy und mit Konto '
-                  'verschlüsselt auf einem Server in Frankfurt. Für die '
-                  'Antworten des Coaches gehen deine Einträge verschlüsselt an '
-                  'Anthropic (USA) und werden dort nicht zum Training der KI '
-                  'genutzt. Nichts wird verkauft oder für Werbung genutzt.\n\n'
-                  'Widerrufen: „Konto und alle Daten löschen“ ganz unten in den '
-                  'Einstellungen. Vorher kannst du deine Daten herunterladen.',
-                  style: Glas.tSoft.copyWith(fontSize: 14),
-                ),
-              ),
+              for (final a in datenschutzAbschnitte) ...[
+                const SizedBox(height: 14),
+                _RechtsBox(a),
+              ],
               const SizedBox(height: 14),
               GlasBox(
                 art: GlasArt.gold,
@@ -347,12 +315,43 @@ class _KontoEinstellungenState extends State<KontoEinstellungen>
                   style: Glas.tSoft.copyWith(fontSize: 14),
                 ),
               ),
+              Padding(
+                padding: const EdgeInsets.fromLTRB(4, 14, 4, 30),
+                child: Text(
+                  datenschutzStand,
+                  style: Glas.tSoft.copyWith(fontSize: 12),
+                ),
+              ),
             ],
           ),
         ),
       ),
     );
   }
+
+  Future<void> _impressum() => Navigator.of(context).push(
+    MaterialPageRoute<void>(
+      builder: (_) => KontoHintergrund(
+        lichtY: 0,
+        child: ListView(
+          children: [
+            Align(
+              alignment: Alignment.centerLeft,
+              child: Padding(
+                padding: const EdgeInsets.only(bottom: 8),
+                child: const ZurueckPille(label: 'Einstellungen'),
+              ),
+            ),
+            GoldSchrift('Impressum', style: _titelStil),
+            for (final a in impressumAbschnitte) ...[
+              const SizedBox(height: 14),
+              _RechtsBox(a),
+            ],
+          ],
+        ),
+      ),
+    ),
+  );
 
   static const _titelStil = TextStyle(
     fontFamily: 'Sora',
@@ -648,10 +647,8 @@ class _KontoEinstellungenState extends State<KontoEinstellungen>
             _Zeile(
               titel: 'Impressum',
               pfeil: true,
-              onTap: () => _textSeite(
-                'Impressum',
-                'Das Impressum kommt hier vor dem Start der Beta hin.',
-              ),
+              key: const ValueKey('impressum'),
+              onTap: _impressum,
             ),
           ]),
           gruppe(.5, null, [
@@ -976,6 +973,26 @@ class _KalBlatt extends StatelessWidget {
             ),
           ),
         ),
+      ],
+    ),
+  );
+}
+
+/// One heading + paragraphs in a glass box (privacy page, Impressum).
+class _RechtsBox extends StatelessWidget {
+  const _RechtsBox(this.a);
+  final RechtsAbschnitt a;
+
+  @override
+  Widget build(BuildContext context) => GlasBox(
+    child: Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(a.titel, style: Glas.tText.copyWith(fontSize: 15)),
+        for (final p in a.absaetze) ...[
+          const SizedBox(height: 6),
+          Text(p, style: Glas.tSoft.copyWith(fontSize: 14)),
+        ],
       ],
     ),
   );
