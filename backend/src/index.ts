@@ -52,6 +52,8 @@ export interface Env {
   APP_TOKEN: string;
   /// Beta feedback, one key per message (fb:<time>:<random>).
   FEEDBACK?: KVNamespace;
+  /// Requests per device (IP) per minute, see wrangler.toml.
+  COACH_LIMIT?: { limit(o: { key: string }): Promise<{ success: boolean }> };
 }
 
 // Chosen with Phillip on 2026-10-14: cheapest model for the test phase.
@@ -737,6 +739,11 @@ export default {
     if (request.method !== "POST") return json({ error: "method" }, 405);
     if (!env.APP_TOKEN || request.headers.get("x-app-token") !== env.APP_TOKEN) {
       return json({ error: "unauthorized" }, 401);
+    }
+    if (env.COACH_LIMIT) {
+      const key = request.headers.get("cf-connecting-ip") ?? "unbekannt";
+      const { success } = await env.COACH_LIMIT.limit({ key });
+      if (!success) return json({ error: "zu viele Anfragen" }, 429);
     }
 
     let body: Record<string, unknown>;

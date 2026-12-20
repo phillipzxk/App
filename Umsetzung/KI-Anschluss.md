@@ -62,3 +62,7 @@ Statt Cloudflare ginge auch Firebase von Google. Das braucht aber zusätzlich de
 - Fest in der App seit 18.10.2026 (PR #39). Kosten: unter 0,1 Cent pro Antwort.
 
 Siehe auch [[Coach-Stil]] und [[Design]].
+
+## Schutz vor fremder Nutzung (2026-12-20)
+
+Der App-Schlüssel steckt in der Web-App und kann ausgelesen werden. Deshalb hat der Coach-Server seit dem 2026-12-20 ein Limit: höchstens 30 Anfragen pro Minute pro Gerät (IP-Adresse), danach antwortet er mit „zu viele Anfragen“ und die App zeigt wie bei einem Ausfall einfach keine neue Coach-Antwort. Ein Check-in braucht nur wenige Anfragen. Entschieden mit Phillip („Ja, absichern“). Zusätzlich gehört bei Anthropic ein monatliches Ausgabenlimit eingestellt.
