@@ -9,3 +9,14 @@ compatibility_flags = ["nodejs_compat"]
 [[kv_namespaces]]
 binding = "FEEDBACK"
 id = "7300b820d7074e378f593037356a98d1"
+
+# Limit per device (IP): at most 30 coach requests per minute, so the
+# shared app token in the web app can't be used to run up the Claude bill
+# (Phillip "Ja, absichern" 2026-12-20).
+[[ratelimits]]
+name = "COACH_LIMIT"
+namespace_id = "1001"
+
+  [ratelimits.simple]
+  limit = 30
+  period = 60
