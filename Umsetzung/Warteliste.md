@@ -18,6 +18,12 @@ Kalt in den Store stellen bringt kaum Downloads. Bis zum Start (Februar 2027) sa
 - Handy-Bilder sind echte Screenshots aus der App (Testnutzer „Jonas“, echter Check-in mit Live-Coach): Heute, Antwort vom Coach, Fundament.
 - Eintragen nur mit Haken (Einwilligung), keine Cookies, kein Tracking, Schriften lokal.
 
+## Überschrift für Anfänger (2026-12-21)
+- Phillip hat Entwurf A gewählt: **„Jeden Montag neu anfangen? Diesmal bleibst du dran.“**
+- Text darunter: „Groundset ist dein Coach für Training, Essen und Schlaf. 30 Sekunden am Tag, und du weißt, was heute dran ist. Gemacht für alle, die gerade anfangen.“
+- Grund: Zielgruppe sind seit November vor allem Anfänger (siehe [[Kern der App]]).
+- Social-Profil dazu: Name @groundset.app, Profilbild = Logo auf dunklem Grund, Link in der Bio = Warteliste.
+
 ## Technik
 - Code: `code/warteliste/` (Seite, Impressum, Datenschutz, Worker).
 - Adresse: https://groundset-warteliste.pzschernack4.workers.dev
