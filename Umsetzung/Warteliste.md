@@ -1,7 +1,7 @@
 ---
 thema: Warteliste
 stand: 2026-12-06
-status: online, Impressum noch mit Platzhaltern
+status: online, Impressum eingetragen (2026-12-23)
 ---
 
 # Warteliste
@@ -31,7 +31,7 @@ Kalt in den Store stellen bringt kaum Downloads. Bis zum Start (Februar 2027) sa
 - Liste ansehen: `npx wrangler kv key list --binding WARTELISTE` im Ordner `code/warteliste`.
 
 ## Offen
-- Impressum und Datenschutz: Name, Adresse, E-Mail sind noch Platzhalter. **Vor dem Bewerben eintragen.**
+- Impressum und Datenschutz: Name, Anschrift und E-Mail eingetragen am 2026-12-23 (auch in App, Beta-Seite und Hilfe). Vor dem Store-Start noch von einem Rechtstexte-Dienst prüfen lassen.
 - Kostenlos und Plus sind in [[Abo]] festgelegt: ohne Abo bleiben Eintragen, Check-in, Werte, Muster und der Sonntags-Satz; Plus = Coach jeden Tag und alle KI-Funktionen. Der Warteliste-Bonus (erster Monat Plus) muss beim Start technisch eingelöst werden.
 - Eigene Domain (z. B. groundset.de) später, dann auch Bestätigungs-Mail (Double-Opt-in) und Start-Mail an die Liste.
 

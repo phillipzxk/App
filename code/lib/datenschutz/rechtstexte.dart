@@ -1,13 +1,13 @@
 /// Privacy policy and Impressum shown in the settings (vault
-/// Umsetzung/Einwilligung.md, draft 2026-12-07). Name and address are
-/// placeholders until Phillip fills them in, same as on the waitlist.
+/// Umsetzung/Einwilligung.md, draft 2026-12-07). Name and address filled
+/// in 2026-12-23, same as on the waitlist.
 library;
 
-/// Who is responsible. Replace the placeholders before the launch.
-const verantwortlichName = '[Vorname Nachname]';
-const verantwortlichStrasse = '[Straße und Hausnummer]';
-const verantwortlichOrt = '[PLZ Ort]';
-const verantwortlichMail = '[E-Mail-Adresse]';
+/// Who is responsible.
+const verantwortlichName = 'Phillip Zschernack';
+const verantwortlichStrasse = 'Bäckenberg 1a';
+const verantwortlichOrt = '04808 Wurzen';
+const verantwortlichMail = 'groundset.app@gmail.com';
 
 const datenschutzStand = 'Stand: Dezember 2026';
 
