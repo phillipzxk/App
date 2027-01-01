@@ -101,7 +101,7 @@ extension _Mindset on _HomePageState {
       (u) => BergSeite(u: u),
     );
     final wortF = _mFeld(
-      'Wort gehalten',
+      'Vorgenommen und gemacht',
       Icons.handshake_outlined,
       'Morgens bis zu 3 Sachen vornehmen, abends ehrlich abhaken.',
       (u) => WortSeite(u: u),
@@ -320,7 +320,7 @@ extension _Mindset on _HomePageState {
           ('Stein geschafft: ${x.titel}', x.erledigt!),
       for (final v in d.vorsaetze)
         if (v.gehalten && v.tag.compareTo(woche) >= 0)
-          ('Wort gehalten: ${v.text}', v.tag),
+          ('Gemacht: ${v.text}', v.tag),
     ]..sort((a, b) => b.$2.compareTo(a.$2));
     final geschafftListe = [
       for (final g in geschafft.take(4)) (g.$1, tagKurz(DateTime.parse(g.$2))),
@@ -375,7 +375,7 @@ extension _Mindset on _HomePageState {
             BZahl('${offen.length}', 'Steine', ziel: 'm-berg'),
             BZahl(
               w.vorgenommen == 0 ? '–' : '${w.gehalten}/${w.vorgenommen}',
-              'Wort gehalten',
+              'gemacht',
               ziel: 'm-wort',
             ),
             const BZahl('3 min', 'Ruhe', ziel: 'm-ruhe-seite'),
@@ -425,7 +425,7 @@ extension _Mindset on _HomePageState {
                 ),
           geschafft: geschafftListe,
           mehr: [
-            BMehr('Wort gehalten', wert: wortWert, ziel: 'm-wort'),
+            BMehr('Vorgenommen und gemacht', wert: wortWert, ziel: 'm-wort'),
             const BMehr('Ruhe-Knopf', wert: '3 Min', ziel: 'm-ruhe-seite'),
             BMehr(
               'Alle Steine',
@@ -451,7 +451,7 @@ extension _Mindset on _HomePageState {
           ),
           BKachel(
             id: 'm-wort',
-            titel: 'Wort gehalten',
+            titel: 'Vorgenommen und gemacht',
             icon: Icons.handshake_outlined,
             wert: '${w.gehalten}/${w.vorgenommen}',
             unter: 'diese Woche',
@@ -602,9 +602,7 @@ extension _Mindset on _HomePageState {
             text: muster.isEmpty
                 ? 'Gerade kein klares Muster'
                 : muster.first.text,
-            unter: muster.isEmpty
-                ? null
-                : 'Gegenschritt: ${muster.first.schritt}',
+            unter: muster.isEmpty ? null : 'Was hilft: ${muster.first.schritt}',
             feld: musterF,
           ),
         ],

@@ -327,29 +327,17 @@ void main() {
           ],
         ),
       );
-      expect(find.byKey(const ValueKey('dafuer')), findsOneWidget);
-      expect(
-        find.text('Dafür: „Ich will stolz auf mich sein.“'),
-        findsOneWidget,
-      );
+      expect(find.byKey(const ValueKey('dafuer')), findsNothing);
       expect(find.text('JETZT DRAN'), findsOneWidget);
       expect(find.text('Dein Stein heute: Steuer'), findsOneWidget);
-      expect(
-        find.descendant(
-          of: find.byKey(const ValueKey('serie')),
-          matching: find.text('in Folge Wort gehalten'),
-        ),
-        findsOneWidget,
-      );
-      expect(find.text('Rekord 2'), findsOneWidget);
-      expect(find.text('Berg abtragen'), findsOneWidget);
-      expect(find.text('Noch 1 Stein, dann ist er frei.'), findsOneWidget);
+      expect(find.byKey(const ValueKey('serie')), findsNothing);
+      expect(find.byKey(const ValueKey('naechstes-ziel')), findsNothing);
       await tester.drag(
         find.byKey(const ValueKey('jetzt-dran')),
         const Offset(0, -600),
       );
       await tester.pumpAndSettle();
-      expect(find.text('Wort gehalten: Lesen'), findsOneWidget);
+      expect(find.text('Gemacht: Lesen'), findsOneWidget);
       expect(find.text('Alle Steine'), findsOneWidget);
       // The one button still opens the mountain.
       await openKachel(tester, 'm-berg');

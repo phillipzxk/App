@@ -318,7 +318,7 @@ extension _Produktiv on _HomePageState {
     // Today as rows like on the other areas: the one thing, the focus
     // minutes, the routines and the phone-free morning.
     final tagZeilen = <(String, String, bool)>[
-      ('Fokus-Block', '$fokusMin von 50 Min', fokusMin >= 50),
+      ('Konzentriert arbeiten', '$fokusMin von 50 Min', fokusMin >= 50),
       for (final a in d.andocken.where((a) => !a.laeuft))
         (a.neu, 'Tag ${a.tage.length}/21', a.tage.contains(heute)),
       if (freiMin > 0)
@@ -350,10 +350,10 @@ extension _Produktiv on _HomePageState {
             t: t,
           ),
           zahlen: [
-            BZahl('$block Min', 'Fokus-Block', ziel: 'p-block'),
+            BZahl('$block Min', 'konzentriert arbeiten', ziel: 'p-block'),
             BZahl(
               'bis ${formatUhrzeit(e.hoch.$2 % 1440)}',
-              'hoch',
+              'beste Zeit',
               ziel: 'p-energie',
             ),
             BZahl(
@@ -362,7 +362,7 @@ extension _Produktiv on _HomePageState {
               ziel: 'p-fokus',
             ),
           ],
-          knopf: ('Fokus-Block starten', 'p-block'),
+          knopf: ('Konzentriert arbeiten', 'p-block'),
           knopf2: (Icons.edit_outlined, 'p-fokus'),
         ),
         aufbau: BAufbau(
@@ -382,7 +382,7 @@ extension _Produktiv on _HomePageState {
                   text:
                       '„${f.text}“ ist geschafft. Der Rest darf leichter '
                       'sein.',
-                  knopf: ('Fokus-Block starten', 'p-block'),
+                  knopf: ('Konzentriert arbeiten', 'p-block'),
                 )
               : BJetzt(
                   titel: 'Heute zählt: ${f.text}',
@@ -390,7 +390,7 @@ extension _Produktiv on _HomePageState {
                   ring: fokusMin / 50,
                   mitte: '$block',
                   unter: 'Min Block',
-                  knopf: ('Fokus-Block starten', 'p-block'),
+                  knopf: ('Konzentriert arbeiten', 'p-block'),
                   zeilen: [for (final z in zeigen) (z.$1, z.$2)],
                   haken: [for (final z in zeigen) z.$3],
                   hell: ersteOffen < 0 ? null : ersteOffen,
@@ -432,14 +432,14 @@ extension _Produktiv on _HomePageState {
           ),
           BKachel(
             id: 'p-block',
-            titel: 'Fokus-Block',
+            titel: 'Konzentriert arbeiten',
             icon: Icons.timer_outlined,
             wert: '$block Min',
             unter: 'Länge nach deiner Energie',
             knopf: 'Starten',
             onKnopf: () => starteFokus(context, u, minuten: block),
             feld: _pFeld(
-              'Fokus-Block',
+              'Konzentriert arbeiten',
               Icons.timer_outlined,
               block == 75
                   ? 'Deine Energie ist gerade sehr hoch, deshalb 75 Minuten.'
@@ -453,7 +453,7 @@ extension _Produktiv on _HomePageState {
             id: 'p-energie',
             titel: 'Energie heute',
             icon: Icons.bolt,
-            text: 'Hoch bis ${formatUhrzeit(e.hoch.$2 % 1440)}',
+            text: 'Beste Zeit bis ${formatUhrzeit(e.hoch.$2 % 1440)}',
             unter: 'Tief um ${formatUhrzeit(e.tief % 1440)}',
             feld: _feld(
               Bereich.schlaf,
@@ -463,6 +463,42 @@ extension _Produktiv on _HomePageState {
               'So sehe ich deinen Tag heute. Abends sagst du mir, wie er '
                   'wirklich war.',
             ),
+          ),
+          // From the former "Rhythmus" page (Aufräumen 2027-01-01): the
+          // picture on top already shows the day's high and low.
+          BKachel(
+            id: 'p-stunden',
+            titel: 'Deine besten Stunden',
+            icon: Icons.wb_sunny_outlined,
+            groesse: KachelGroesse.mittel,
+            gold: true,
+            hot: hoch,
+            text: 'Wichtige Arbeit liegt dort',
+            unter: _tagRahmen.training == null
+                ? 'Leichtes ins Tief um ${formatUhrzeit(e.tief % 1440)}'
+                : 'Training ${formatUhrzeit(_tagRahmen.training!)}',
+            feld: stundenF,
+          ),
+          BKachel(
+            id: 'p-geber',
+            titel: 'Geber & Räuber',
+            icon: Icons.swap_vert,
+            text: gibt.isEmpty && nimmt.isEmpty
+                ? 'Kommt nach 14 Morgen'
+                : [
+                    if (gibt.isNotEmpty) '+ ${gibt.first.text}',
+                    if (nimmt.isNotEmpty) '− ${nimmt.first.text}',
+                  ].join('\n'),
+            seite: (_) =>
+                _lebendig(() => SchlafMusterSeite(umfeld: _schlafUmfeld)),
+          ),
+          BKachel(
+            id: 'p-verlauf',
+            titel: 'Verlauf',
+            icon: Icons.show_chart,
+            wert: schnitt == null ? '–' : 'Ø $schnitt',
+            unter: 'letzte 30 Tage',
+            feld: verlaufF,
           ),
         ],
       ),
@@ -783,96 +819,6 @@ extension _Produktiv on _HomePageState {
               'Der Morgen gehört dir, nicht dem Handy.',
               (u) => HandyfreiSeite(u: u),
             ),
-          ),
-        ],
-      ),
-      BSeite(
-        name: 'Rhythmus',
-        coach:
-            'Am klarsten bist du heute von $hoch. Das Schwere gehört dorthin, '
-            'nicht in den Abend.',
-        bild: BBild(
-          bau: (tipp, v, t) => RhythmusBild(
-            von: tagVon,
-            bis: tagBis,
-            hoch: e.hoch,
-            tief: e.tief,
-            training: _tagRahmen.training,
-            vonText: formatUhrzeit(tagVon % 1440),
-            bisText: formatUhrzeit(tagBis % 1440),
-            hochText: '${kurz(e.hoch.$1)}–${kurz(e.hoch.$2)}',
-            geber: [
-              for (final m in [...gibt.take(2), ...nimmt.take(1)])
-                (text: m.text, gut: m.gut),
-            ],
-            tipp: tipp,
-            v: v,
-            t: t,
-          ),
-          zahlen: [
-            BZahl(
-              '${kurz(e.hoch.$1)}–${kurz(e.hoch.$2)}',
-              'beste Zeit',
-              ziel: 'p-stunden',
-            ),
-            BZahl(formatUhrzeit(e.tief % 1440), 'Tief', ziel: 'p-stunden'),
-            BZahl('${gibt.length}', 'Geber', ziel: 'p-geber'),
-          ],
-          knopf: ('Tag danach planen', 'p-stunden'),
-          knopf2: (Icons.add, 'p-geber'),
-        ),
-        aufbau: BAufbau(
-          dafuer: dafuer,
-          jetzt: BJetzt(
-            titel: hochVorbei
-                ? 'Morgen wieder: das Schwere ins Hoch'
-                : 'Das Schwere in dein Hoch',
-            text: hochVorbei
-                ? 'Heute warst du von $hoch am klarsten.'
-                : 'Heute bist du von $hoch am klarsten.',
-            mitte: '${kurz(e.hoch.$1)}–${kurz(e.hoch.$2)}',
-            unter: 'Uhr',
-            knopf: ('Tag danach planen', 'p-stunden'),
-          ),
-          mitUnterbau: false,
-          serie: serieFokus,
-          naechstes: fokusZiel,
-          geschafft: geschafftListe,
-        ),
-        kacheln: [
-          BKachel(
-            id: 'p-stunden',
-            titel: 'Deine besten Stunden',
-            icon: Icons.wb_sunny_outlined,
-            groesse: KachelGroesse.mittel,
-            gold: true,
-            hot: hoch,
-            text: 'Wichtige Arbeit liegt dort',
-            unter: _tagRahmen.training == null
-                ? 'Leichtes ins Tief um ${formatUhrzeit(e.tief % 1440)}'
-                : 'Training ${formatUhrzeit(_tagRahmen.training!)}',
-            feld: stundenF,
-          ),
-          BKachel(
-            id: 'p-geber',
-            titel: 'Geber & Räuber',
-            icon: Icons.swap_vert,
-            text: gibt.isEmpty && nimmt.isEmpty
-                ? 'Kommt nach 14 Morgen'
-                : [
-                    if (gibt.isNotEmpty) '+ ${gibt.first.text}',
-                    if (nimmt.isNotEmpty) '− ${nimmt.first.text}',
-                  ].join('\n'),
-            seite: (_) =>
-                _lebendig(() => SchlafMusterSeite(umfeld: _schlafUmfeld)),
-          ),
-          BKachel(
-            id: 'p-verlauf',
-            titel: 'Verlauf',
-            icon: Icons.show_chart,
-            wert: schnitt == null ? '–' : 'Ø $schnitt',
-            unter: 'letzte 30 Tage',
-            feld: verlaufF,
           ),
         ],
       ),

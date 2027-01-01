@@ -442,8 +442,8 @@ void main() {
       await tester.drag(find.byType(EssenHeuteBild), const Offset(0, 900));
       await tester.pumpAndSettle();
       expect(find.byKey(const ValueKey('jetzt-dran')), findsOneWidget);
-      expect(find.byKey(const ValueKey('serie')), findsOneWidget);
-      expect(find.text('Wasser heute'), findsOneWidget);
+      expect(find.byKey(const ValueKey('serie')), findsNothing);
+      expect(find.byKey(const ValueKey('naechstes-ziel')), findsNothing);
       expect(find.byKey(const ValueKey('knopf-e-essen')), findsOneWidget);
       // The glass in the picture opens Trinken.
       await tester.ensureVisible(

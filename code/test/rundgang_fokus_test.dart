@@ -21,9 +21,10 @@ void main() {
     );
     await tester.pumpAndSettle();
     await openBereich(tester, 'produktiv');
-    expect(find.byKey(const ValueKey('serie')), findsOneWidget);
-    expect(find.text('mit der einen Sache geschafft'), findsOneWidget);
-    for (final s in ['Ziele', 'Handy', 'Rhythmus', 'Routinen']) {
+    // The streak is a line next to the number, not its own tile.
+    expect(find.byKey(const ValueKey('serie')), findsNothing);
+    expect(find.byKey(const ValueKey('kopf-trend')), findsOneWidget);
+    for (final s in ['Ziele', 'Handy', 'Routinen']) {
       await tester.tap(find.byKey(ValueKey('seite-$s')));
       await tester.pumpAndSettle();
       expect(find.byKey(const ValueKey('serie')), findsNothing);

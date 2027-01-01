@@ -847,7 +847,11 @@ class _BereichSeiteState extends State<BereichSeite>
                                         bottom: 10,
                                       ),
                                       child: Text(
-                                        _trend(t),
+                                        [
+                                          _trend(t),
+                                          _serieZeile(t) ?? '',
+                                        ].where((x) => x.isNotEmpty).join('\n'),
+                                        key: const ValueKey('kopf-trend'),
                                         style: const TextStyle(
                                           fontFamily: 'Figtree',
                                           fontSize: 12,
@@ -920,6 +924,20 @@ class _BereichSeiteState extends State<BereichSeite>
   }
 
   /// "+1 zu gestern", "wie gestern" or nothing before two ratings.
+  /// The streak as a small line next to the number ("4 Wochen am Stück ·
+  /// Rekord 6"), instead of its own tile (Aufräumen 2027-01-01). Nothing
+  /// at 0.
+  static String? _serieZeile(Unterbereich t) {
+    for (final s in t.seiten) {
+      final x = s.aufbau?.serie;
+      if (x == null) continue;
+      if (x.zahl == 0) return null;
+      final rekord = x.rekord > x.zahl ? ' · Rekord ${x.rekord}' : '';
+      return '${x.zahl} ${x.einheit} am Stück$rekord';
+    }
+    return null;
+  }
+
   static String _trend(Unterbereich t) {
     final w = t.woche;
     if (w.length < 2 || w.last == null || w[w.length - 2] == null) return '';
@@ -2244,22 +2262,8 @@ class _BildSeiteViewState extends State<_BildSeiteView>
                       color: Color(0xFFF1E6D2),
                     ),
                   ),
-                  if (s.aufbau?.dafuer case final d?) ...[
-                    const SizedBox(height: 4),
-                    Text(
-                      'Dafür: $d',
-                      key: const ValueKey('dafuer'),
-                      maxLines: 2,
-                      overflow: TextOverflow.ellipsis,
-                      style: const TextStyle(
-                        fontFamily: 'Figtree',
-                        fontWeight: FontWeight.w600,
-                        fontSize: 12.5,
-                        height: 1.35,
-                        color: Glas.label,
-                      ),
-                    ),
-                  ],
+                  // "Dafür: …" left the area pages (Aufräumen 2027-01-01):
+                  // the goal stands on Heute and in Dein Warum.
                 ],
               ),
             ),
@@ -2452,57 +2456,63 @@ class _BildSeiteViewState extends State<_BildSeiteView>
                       ],
                     ),
                   ),
-                  const SizedBox(width: 12),
-                  KeyedSubtree(
-                    key: _heldKey,
-                    child: FuellRing(
-                      wert: j.fertig ? 1 : j.ring ?? 0,
-                      size: 84,
-                      dunkel: true,
-                      child: j.fertig
-                          ? const Icon(
-                              Icons.check_rounded,
-                              size: 34,
-                              color: Umbau.tinte,
-                            )
-                          : Column(
-                              mainAxisSize: MainAxisSize.min,
-                              children: [
-                                Padding(
-                                  padding: const EdgeInsets.symmetric(
-                                    horizontal: 12,
-                                  ),
-                                  child: FittedBox(
-                                    fit: BoxFit.scaleDown,
-                                    child: Text(
-                                      j.mitte,
-                                      maxLines: 1,
-                                      style: const TextStyle(
-                                        fontFamily: 'Sora',
-                                        fontWeight: FontWeight.w700,
-                                        fontSize: 19,
-                                        height: 1.1,
-                                        color: Umbau.tinte,
+                  // The ring only with a real value: an empty ring with
+                  // "–" said nothing (Aufräumen 2027-01-01).
+                  if (j.fertig ||
+                      j.ring != null ||
+                      (j.mitte.isNotEmpty && j.mitte != '–')) ...[
+                    const SizedBox(width: 12),
+                    KeyedSubtree(
+                      key: _heldKey,
+                      child: FuellRing(
+                        wert: j.fertig ? 1 : j.ring ?? 0,
+                        size: 84,
+                        dunkel: true,
+                        child: j.fertig
+                            ? const Icon(
+                                Icons.check_rounded,
+                                size: 34,
+                                color: Umbau.tinte,
+                              )
+                            : Column(
+                                mainAxisSize: MainAxisSize.min,
+                                children: [
+                                  Padding(
+                                    padding: const EdgeInsets.symmetric(
+                                      horizontal: 12,
+                                    ),
+                                    child: FittedBox(
+                                      fit: BoxFit.scaleDown,
+                                      child: Text(
+                                        j.mitte,
+                                        maxLines: 1,
+                                        style: const TextStyle(
+                                          fontFamily: 'Sora',
+                                          fontWeight: FontWeight.w700,
+                                          fontSize: 19,
+                                          height: 1.1,
+                                          color: Umbau.tinte,
+                                        ),
                                       ),
                                     ),
                                   ),
-                                ),
-                                if (j.unter.isNotEmpty)
-                                  Text(
-                                    j.unter.toUpperCase(),
-                                    maxLines: 1,
-                                    style: const TextStyle(
-                                      fontFamily: 'Sora',
-                                      fontWeight: FontWeight.w600,
-                                      fontSize: 7,
-                                      letterSpacing: .8,
-                                      color: Umbau.tinteWeich,
+                                  if (j.unter.isNotEmpty)
+                                    Text(
+                                      j.unter.toUpperCase(),
+                                      maxLines: 1,
+                                      style: const TextStyle(
+                                        fontFamily: 'Sora',
+                                        fontWeight: FontWeight.w600,
+                                        fontSize: 7,
+                                        letterSpacing: .8,
+                                        color: Umbau.tinteWeich,
+                                      ),
                                     ),
-                                  ),
-                              ],
-                            ),
+                                ],
+                              ),
+                      ),
                     ),
-                  ),
+                  ],
                 ],
               ),
               if (j.zeilen.isNotEmpty) ...[
@@ -2520,27 +2530,16 @@ class _BildSeiteViewState extends State<_BildSeiteView>
             ],
           ),
         ),
-        if (a.mitUnterbau && (a.serie != null || a.naechstes != null)) ...[
-          const SizedBox(height: 12),
-          IntrinsicHeight(
-            child: Row(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                if (a.serie case final x?)
-                  Expanded(child: a.klein ? _serieKlein(x) : _serie(x)),
-                if (a.serie != null && a.naechstes != null)
-                  const SizedBox(width: 12),
-                if (a.naechstes case final x?)
-                  Expanded(child: a.klein ? _naechstesKlein(x) : _naechstes(x)),
-              ],
-            ),
-          ),
-        ],
+        // Serie moved next to the number on top, "Nächstes Ziel" said the
+        // same as "Jetzt dran" (Aufräumen 2027-01-01).
         if (a.mitBild) ...[
           const SizedBox(height: 12),
           a.bildErsatz?.call(_tipp) ?? _bildKachel(),
         ],
-        if (a.mitUnterbau) ...[const SizedBox(height: 12), _geschafft(a)],
+        if (a.mitUnterbau && a.geschafft.isNotEmpty) ...[
+          const SizedBox(height: 12),
+          _geschafft(a),
+        ],
         if (mehr.isNotEmpty) ...[
           const SizedBox(height: 12),
           _glas(
@@ -2779,178 +2778,6 @@ class _BildSeiteViewState extends State<_BildSeiteView>
     return m.ziel == null ? zeile : _tipp(m.ziel!, art: art, zeile);
   }
 
-  Widget _serie(BSerie x) => _glas(
-    key: const ValueKey('serie'),
-    child: Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Row(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Expanded(child: Text('DEINE SERIE', style: Umbau.label)),
-            // The sprout grows from the first day on; at 0 the place
-            // stays empty instead of a lone stroke (Rundgang 2026-11-28).
-            SizedBox(
-              width: 30,
-              height: 40,
-              child: x.zahl == 0
-                  ? null
-                  : AnimatedBuilder(
-                      animation: _ein,
-                      builder: (context, _) => CustomPaint(
-                        painter: _TriebMaler(
-                          math.min(x.zahl, 6),
-                          Curves.easeOutCubic.transform(_ein.value),
-                        ),
-                      ),
-                    ),
-            ),
-          ],
-        ),
-        Transform.translate(
-          offset: const Offset(0, -10),
-          child: Row(
-            crossAxisAlignment: CrossAxisAlignment.end,
-            children: [
-              _ZaehltHoch(
-                '${x.zahl}',
-                style: Glas.tBig.copyWith(fontSize: 30, height: 1),
-              ),
-              const SizedBox(width: 5),
-              Flexible(
-                child: Padding(
-                  padding: const EdgeInsets.only(bottom: 3),
-                  child: Text(
-                    x.einheit,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: Glas.tText.copyWith(fontSize: 13),
-                  ),
-                ),
-              ),
-            ],
-          ),
-        ),
-        Text(x.text, style: Glas.tSoft.copyWith(fontSize: 12.5, height: 1.35)),
-        if (x.rekord > 0) ...[
-          const SizedBox(height: 6),
-          Text(
-            'Rekord ${x.rekord}',
-            style: Glas.tSoft.copyWith(
-              fontSize: 12.5,
-              fontWeight: FontWeight.w600,
-              color: Glas.label,
-            ),
-          ),
-        ],
-      ],
-    ),
-  );
-
-  Widget _kleinFeld(Key key, String label, Widget inhalt) => Container(
-    key: key,
-    padding: const EdgeInsets.fromLTRB(14, 10, 14, 10),
-    decoration: BoxDecoration(
-      color: Klar.glas,
-      borderRadius: BorderRadius.circular(20),
-    ),
-    child: Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      mainAxisSize: MainAxisSize.min,
-      children: [
-        Text(label, style: Umbau.label.copyWith(fontSize: 9)),
-        const SizedBox(height: 3),
-        inhalt,
-      ],
-    ),
-  );
-
-  Widget _serieKlein(BSerie x) => _kleinFeld(
-    const ValueKey('serie'),
-    'DEINE SERIE',
-    Text.rich(
-      TextSpan(
-        children: [
-          TextSpan(
-            text: '${x.zahl} ',
-            style: const TextStyle(
-              fontFamily: 'Sora',
-              fontWeight: FontWeight.w700,
-              color: Glas.label,
-            ),
-          ),
-          TextSpan(text: x.einheit),
-          if (x.rekord > 0) TextSpan(text: ' · Rekord ${x.rekord}'),
-        ],
-      ),
-      maxLines: 1,
-      overflow: TextOverflow.ellipsis,
-      style: Glas.tText.copyWith(fontSize: 13),
-    ),
-  );
-
-  Widget _naechstesKlein(BNaechstes x) => _kleinFeld(
-    const ValueKey('naechstes-ziel'),
-    'NÄCHSTES ZIEL',
-    Text(
-      x.titel,
-      maxLines: 1,
-      overflow: TextOverflow.ellipsis,
-      style: Glas.tText.copyWith(fontSize: 13),
-    ),
-  );
-
-  Widget _naechstes(BNaechstes x) => _glas(
-    key: const ValueKey('naechstes-ziel'),
-    child: Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Text('NÄCHSTES ZIEL', style: Umbau.label),
-        const SizedBox(height: 10),
-        Text(
-          x.titel,
-          maxLines: 2,
-          overflow: TextOverflow.ellipsis,
-          style: const TextStyle(
-            fontFamily: 'Sora',
-            fontWeight: FontWeight.w700,
-            fontSize: 15.5,
-            height: 1.2,
-            color: Glas.text,
-          ),
-        ),
-        const SizedBox(height: 10),
-        ClipRRect(
-          borderRadius: BorderRadius.circular(3),
-          child: SizedBox(
-            height: 5,
-            child: AnimatedBuilder(
-              animation: _ein,
-              builder: (context, _) => Stack(
-                children: [
-                  const Positioned.fill(
-                    child: ColoredBox(color: Color(0x24FFF5E6)),
-                  ),
-                  FractionallySizedBox(
-                    widthFactor:
-                        x.anteil.clamp(0.0, 1.0) *
-                        Curves.easeOutCubic.transform(_ein.value),
-                    child: const DecoratedBox(
-                      decoration: BoxDecoration(gradient: Umbau.grad),
-                      child: SizedBox.expand(),
-                    ),
-                  ),
-                ],
-              ),
-            ),
-          ),
-        ),
-        const SizedBox(height: 10),
-        Text(x.text, style: Glas.tSoft.copyWith(fontSize: 12.5, height: 1.35)),
-      ],
-    ),
-  );
-
   Widget _tippZahl(BZahl z, bool erste) {
     final inhalt = Column(
       mainAxisSize: MainAxisSize.min,
@@ -2986,44 +2813,6 @@ class _BildSeiteViewState extends State<_BildSeiteView>
     );
     return z.ziel == null ? inhalt : _tipp(z.ziel!, art: 'zahl', inhalt);
   }
-}
-
-/// The small sprout of "Deine Serie": one leaf per day, six at most.
-class _TriebMaler extends CustomPainter {
-  _TriebMaler(this.blaetter, this.v);
-  final int blaetter;
-  final double v;
-
-  @override
-  void paint(Canvas c, Size s) {
-    final gold = Paint()
-      ..shader = Umbau.grad.createShader(Offset.zero & s)
-      ..style = PaintingStyle.stroke
-      ..strokeWidth = 1.6
-      ..strokeCap = StrokeCap.round;
-    final x = s.width / 2;
-    final hoehe = (s.height - 4) * (.35 + .65 * math.max(blaetter, 1) / 6) * v;
-    c.drawLine(Offset(x, s.height), Offset(x, s.height - hoehe), gold);
-    final blatt = Paint()..shader = Umbau.grad.createShader(Offset.zero & s);
-    for (var i = 0; i < blaetter; i++) {
-      final y = s.height - 6 - i * (s.height - 12) / 6;
-      if (s.height - y > hoehe) break;
-      final links = i.isEven;
-      final p = Path()
-        ..moveTo(x, y)
-        ..quadraticBezierTo(
-          x + (links ? -12 : 12),
-          y - 2,
-          x + (links ? -11 : 11),
-          y - 11,
-        )
-        ..quadraticBezierTo(x + (links ? -2 : 2), y - 9, x, y);
-      c.drawPath(p, blatt);
-    }
-  }
-
-  @override
-  bool shouldRepaint(_TriebMaler old) => old.blaetter != blaetter || old.v != v;
 }
 
 /// A part of a picture page that opens a tile's page, grown from itself.

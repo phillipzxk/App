@@ -256,11 +256,9 @@ class _FundamentSeiteState extends State<FundamentSeite> {
 String trendText(double t) =>
     t == 0 ? 'wie gestern' : '${t > 0 ? '+' : '−'}${komma(t.abs())} zu gestern';
 
-/// Short area name under a number or a bar: "Fokus", "Ausstr.".
-String kurzName(String name) {
-  final w = name.split(' ').first;
-  return w.length > 7 ? '${w.substring(0, 6)}.' : w;
-}
+/// Area name under a number or a bar: "Fokus", "Ausstrahlung". Written
+/// out since Aufräumen 2027-01-01 ("Ausstr." was unclear).
+String kurzName(String name) => name.split(' ').first;
 
 /// Lets its child grow in from the top: a soft edge with a line of light
 /// moves down once when the page opens.
