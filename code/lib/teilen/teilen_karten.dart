@@ -546,7 +546,7 @@ class MusterKarte extends StatelessWidget {
               children: [
                 GoldMaske(
                   child: const Text(
-                    'Mein Gegenschritt',
+                    'Was mir hilft',
                     style: TextStyle(
                       fontFamily: 'Sora',
                       fontWeight: FontWeight.w700,

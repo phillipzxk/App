@@ -264,7 +264,7 @@ class _MusterZeileState extends State<_MusterZeile> {
           const SizedBox(height: 8),
           if (schritt.isNotEmpty)
             Text(
-              _offen ? 'Gegenschritt' : 'Gegenschritt ›',
+              _offen ? 'Was hilft' : 'Was hilft ›',
               key: const ValueKey('muster-gegenschritt'),
               style: knopf,
             ),

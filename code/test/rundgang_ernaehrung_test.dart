@@ -30,7 +30,6 @@ void main() {
     expect(find.text('Ohne Kalorienzählen.'), findsOneWidget);
     expect(find.textContaining('Gezählt wird nichts'), findsNothing);
     expect(find.textContaining('· nachtragen'), findsWidgets);
-    expect(find.text('mit allen Mahlzeiten'), findsOneWidget);
     // Only Foto and Heißhunger stay under "Mehr"; Trinken is in the glass.
     await zeigeKachel(tester, 'e-foto');
     expect(find.byKey(const ValueKey('mehr-e-foto')), findsOneWidget);

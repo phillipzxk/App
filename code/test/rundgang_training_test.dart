@@ -50,7 +50,8 @@ void main() {
     expect(find.text('Seitheben'), findsNothing);
     expect(find.text('+ 2 weitere Übungen'), findsOneWidget);
     expect(find.byKey(const ValueKey('mehr')), findsNothing);
-    expect(find.byKey(const ValueKey('geschafft')), findsOneWidget);
+    // Training days stand in the week; the done list only shows records.
+    expect(find.byKey(const ValueKey('geschafft')), findsNothing);
 
     await tester.tap(find.byKey(const ValueKey('seite-Woche')));
     await tester.pumpAndSettle();

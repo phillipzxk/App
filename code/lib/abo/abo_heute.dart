@@ -91,13 +91,14 @@ class _AboZaehlerState extends State<AboZaehler>
       child: GestureDetector(
         key: const ValueKey('abo-zaehler'),
         onTap: () => _blase == null ? _zeige() : _weg(),
-        // Since the Umbau (2026-11-12) a plain line: "Tag 1 von 7".
+        // A plain line: "Gratis · Tag 1 von 7" (the word "Gratis" since
+        // Aufräumen 2027-01-01, before nobody knew what the 7 days were).
         child: Padding(
           padding: const EdgeInsets.symmetric(vertical: 8),
           child: Text.rich(
             TextSpan(
               children: [
-                const TextSpan(text: 'Tag '),
+                const TextSpan(text: 'Gratis · Tag '),
                 TextSpan(
                   text: '${widget.tag}',
                   style: const TextStyle(color: Color(0xFFF5DFAE)),

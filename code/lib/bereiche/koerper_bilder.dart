@@ -705,7 +705,7 @@ class _WocheMaler extends _Maler {
       c,
       geplant == 0
           ? 'Leg einmal deinen Plan an'
-          : 'Gold = geschafft · Ring = heute · Zeile tippen = Übungen',
+          : 'Tipp auf einen Tag für seine Übungen',
     );
   }
 }
@@ -1000,7 +1000,7 @@ class _VerlaufMaler extends _Maler {
     }
     _text(
       c,
-      detail.isEmpty ? 'Säule antippen = genau sehen' : detail,
+      detail.isEmpty ? 'Tipp auf eine Säule, dann siehst du die Sätze' : detail,
       const Offset(151, 347),
       size: 10.5,
       weight: FontWeight.w600,
@@ -1293,7 +1293,7 @@ class _EssenMaler extends _Maler {
       color: tonErnaehrung,
     );
     c.restore();
-    _zeile(c, 'Teller tippen = gegessen · Glas tippen = ein Glas Wasser');
+    _zeile(c, 'Teller antippen, wenn du isst. Glas für Wasser.');
   }
 }
 
@@ -1771,7 +1771,7 @@ class _ZielMaler extends _Maler {
       c,
       [
         if (kgAlt != null) 'Gestrichelt = vor 2 Wochen',
-        if (n > 0) 'Kapsel tippen = genommen',
+        if (n > 0) 'Tipp auf eine Kapsel, wenn du sie genommen hast',
       ].join(' · '),
     );
   }

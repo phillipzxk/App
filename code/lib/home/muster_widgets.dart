@@ -231,7 +231,7 @@ class MusterSeite extends StatelessWidget {
                         TextSpan(
                           children: [
                             const TextSpan(
-                              text: 'Gegenschritt: ',
+                              text: 'Was hilft: ',
                               style: TextStyle(
                                 fontWeight: FontWeight.w700,
                                 color: CoachStyle.goldLight,

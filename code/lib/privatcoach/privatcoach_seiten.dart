@@ -142,7 +142,7 @@ class UngelesenZahl extends StatelessWidget {
 }
 
 /// Before Phillip accepted: the small "P" in the corner above the plus,
-/// with "1:1" (draft 3, clean and small).
+/// with "Coach" (was "1:1" until Aufräumen 2027-01-01, nobody got it).
 class PrivatcoachEcke extends StatelessWidget {
   const PrivatcoachEcke({super.key, required this.onTap, this.ungelesen = 0});
   final VoidCallback onTap;
@@ -175,7 +175,7 @@ class PrivatcoachEcke extends StatelessWidget {
                   border: Border.all(color: const Color(0x66F0D49A)),
                 ),
                 child: const Text(
-                  '1:1',
+                  'Coach',
                   style: TextStyle(
                     fontFamily: 'Sora',
                     fontWeight: FontWeight.w700,

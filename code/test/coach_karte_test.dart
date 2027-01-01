@@ -65,7 +65,7 @@ const _antwort =
     'Phillip, dein Schlaf ist heute der Hebel. Leg das Handy um 22:00 weg.';
 
 void main() {
-  testWidgets('coach reply as points, folded and unfolded again', (
+  testWidgets('coach reply on Heute: text only, folded and unfolded again', (
     tester,
   ) async {
     final diary = MemoryDiaryStore()
@@ -83,31 +83,17 @@ void main() {
     );
     await tester.pumpAndSettle();
     expect(find.text(_antwort), findsOneWidget);
-
-    await tester.tap(find.byKey(const ValueKey('coach-als-punkte')));
-    await tester.pumpAndSettle();
-    expect(find.text('Heute 22:00 Handy weg'), findsOneWidget);
-    expect(find.text(_antwort), findsNothing);
-    expect(diary.checkIns.single.stichpunkte, hasLength(2));
-    expect(feed.coachAnsicht, 'punkte');
+    // No switch to points any more (Aufräumen 2027-01-01).
+    expect(find.byKey(const ValueKey('coach-als-punkte')), findsNothing);
 
     await tester.tap(find.byKey(const ValueKey('coach-klappen')));
     await tester.pumpAndSettle();
-    expect(find.text('Heute 22:00 Handy weg'), findsNothing);
     expect(find.text('Aufklappen'), findsOneWidget);
-    expect(feed.coachAnsicht, 'zu:punkte');
 
     await tester.tap(find.byKey(const ValueKey('coach-aufklappen')));
     await tester.pumpAndSettle();
-    expect(find.text('Heute 22:00 Handy weg'), findsOneWidget);
-
-    // Back to text and to points again: no second request.
-    await tester.tap(find.byKey(const ValueKey('coach-als-text')));
-    await tester.pumpAndSettle();
     expect(find.text(_antwort), findsOneWidget);
-    await tester.tap(find.byKey(const ValueKey('coach-als-punkte')));
-    await tester.pumpAndSettle();
-    expect(coach.calls, 1);
+    expect(coach.calls, 0);
   });
 
   test('a new reply drops the old points', () {

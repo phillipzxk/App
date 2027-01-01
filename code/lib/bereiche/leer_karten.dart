@@ -213,7 +213,7 @@ class BibliothekKarte extends StatelessWidget {
             child: neu(const StrichPille('Erstes Buch ins Regal', plus: true)),
           ),
         ],
-        _fuss('Gold = umgesetzt · Leuchten = liest du gerade'),
+        _fuss('Goldene Bücher hast du schon umgesetzt'),
       ],
     );
   }

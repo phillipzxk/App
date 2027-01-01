@@ -382,7 +382,7 @@ class _FokusHeuteMaler extends _Maler {
         _scheibe(c, pz, 7, an: tonFokus);
         _text(
           c,
-          'zweites Hoch',
+          'zweite gute Phase',
           pz.translate(0, -18),
           size: 10,
           weight: FontWeight.w600,
@@ -411,12 +411,12 @@ class _FokusHeuteMaler extends _Maler {
     );
     _text(
       c,
-      'Fokus-Block ${b.block} Min · tippen = starten',
+      '${b.block} Min konzentriert arbeiten ›',
       const Offset(56, 306),
       size: 10.5,
       align: TextAlign.left,
     );
-    _zeile(c, 'Gold = dein Fokus-Block · er liegt in deinem Hoch');
+    _zeile(c, 'Gold ist deine beste Zeit zum Arbeiten');
   }
 }
 
@@ -612,7 +612,7 @@ class _ZieleMaler extends _Maler {
       color: b.skill == null ? _leise : tonFokus,
       maxBreite: 60,
     );
-    _zeile(c, 'Volles Blatt = geschafft · Leiter = dein Skill');
+    _zeile(c, 'Jedes volle Blatt ist ein geschafftes Ziel');
   }
 }
 
@@ -940,7 +940,7 @@ class _RhythmusMaler extends _Maler {
         );
       });
     }
-    _zeile(c, 'Bogen tippen = was in die Zeit gehört');
+    _zeile(c, 'Tipp auf den Bogen für das, was jetzt passt');
   }
 }
 
@@ -1081,7 +1081,7 @@ class _RoutinenMaler extends _Maler {
       );
     });
     _text(c, b.laeuftText, const Offset(151, 320), size: 10, color: _leise);
-    _zeile(c, 'Gold = heute gemacht · Ring = noch offen');
+    _zeile(c, 'Gold hast du heute schon gemacht');
   }
 }
 
@@ -1242,7 +1242,7 @@ class _PflegeHeuteMaler extends _Maler {
         Paint()..color = tonAusstrahlung.withValues(alpha: .7),
       );
     }
-    _zeile(c, 'Tropfen tippen = Schritt erledigt');
+    _zeile(c, 'Tropfen antippen, wenn der Schritt erledigt ist');
   }
 }
 
@@ -1378,7 +1378,7 @@ class _LookMaler extends _Maler {
       });
     }
     _text(c, b.unten, const Offset(151, 326), size: 10, color: _leise);
-    _zeile(c, 'Punkt tippen = was du ändern kannst');
+    _zeile(c, 'Tipp auf einen Punkt: das kannst du ändern');
   }
 }
 
@@ -1578,7 +1578,7 @@ class _HautMaler extends _Maler {
         );
       });
     }
-    _zeile(c, 'Nadel = deine Woche · Scheibe tippen = erledigt');
+    _zeile(c, 'Tipp auf die Scheibe, wenn du es erledigt hast');
   }
 }
 
@@ -1715,11 +1715,11 @@ class _WissenMaler extends _Maler {
     );
     _text(
       c,
-      'Gold = umgesetzt · Leuchten = liest du gerade',
+      'Goldene Bücher hast du schon umgesetzt',
       const Offset(151, 304),
       size: 10,
     );
-    _zeile(c, 'Buch tippen = was du daraus machst');
+    _zeile(c, 'Tipp auf ein Buch: was du daraus machst');
   }
 }
 
@@ -1920,7 +1920,7 @@ class _BergMaler extends _Maler {
         );
       });
     }
-    _lab(c, 22, 34, 'WORT GEHALTEN', tonMindset);
+    _lab(c, 22, 34, 'VORGENOMMEN UND GEMACHT', tonMindset);
     final n = b.vorgenommen == 0 ? 5 : math.min(b.vorgenommen, 7);
     for (var i = 0; i < n; i++) {
       final m = Offset(30.0 + i * 24, 54);
@@ -1937,7 +1937,7 @@ class _BergMaler extends _Maler {
       size: 10.5,
       align: TextAlign.left,
     );
-    _zeile(c, 'Stein tippen = 2-Minuten-Start');
+    _zeile(c, 'Tipp auf einen Stein und fang 2 Minuten an');
   }
 }
 
@@ -2421,6 +2421,6 @@ class _LangMaler extends _Maler {
         maxBreite: 176,
       );
     }
-    _zeile(c, 'Punkt tippen = Wert ansehen');
+    _zeile(c, 'Tipp auf einen Punkt, dann siehst du den Wert');
   }
 }

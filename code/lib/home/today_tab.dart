@@ -12,8 +12,6 @@ import '../ui/umbau.dart';
 import '../feed/muster.dart';
 import 'coach_karte.dart';
 import 'heute_felder.dart';
-import 'fundament_seite.dart';
-import 'wurzelwerk.dart';
 import '../teilen/teilen_seite.dart';
 
 /// Days in a row with a check-in, counted back from [today]. A day without
@@ -67,10 +65,7 @@ class TodayTab extends StatelessWidget {
     this.warumSatz,
     this.muster,
     this.musterNeu = false,
-    required this.fotoFeld,
     required this.onOpenMuster,
-    required this.bereiche,
-    required this.onFundament,
     this.jubel,
     this.jubelTick = 0,
     this.scroll,
@@ -143,14 +138,6 @@ class TodayTab extends StatelessWidget {
   final Muster? muster;
   final bool musterNeu;
   final VoidCallback onOpenMuster;
-
-  /// The small progress photo field next to the days in a row.
-  final Widget fotoFeld;
-
-  /// The areas for the small Fundament card at the end; tapping it opens
-  /// the Fundament page.
-  final List<WurzelBereich> bereiche;
-  final VoidCallback onFundament;
 
   /// Cheer from the coach and its trigger, see [CoachKarte.jubel].
   final String? jubel;
@@ -258,7 +245,9 @@ class TodayTab extends StatelessWidget {
                     an: coachStill,
                     child: CoachKarte(
                       text: c.kiAntwort.isNotEmpty ? c.kiAntwort : noReplyYet,
-                      umschaltbar: c.kiAntwort.isNotEmpty,
+                      // Text only since Aufräumen 2027-01-01: the reply is
+                      // already short, the switch was one thing too many.
+                      umschaltbar: false,
                       stichpunkte: c.stichpunkte,
                       ansicht: coachAnsicht,
                       onAnsicht: onCoachAnsicht,
@@ -312,25 +301,20 @@ class TodayTab extends StatelessWidget {
                 const SizedBox(width: 12),
                 Expanded(
                   child: GlasKachel(
+                    key: fundamentKey,
                     platz: 5,
                     child: _TageFeld(
                       streak: streak,
                       jubelTick: jubelTick,
                       blatt: blatt,
-                      foto: fotoFeld,
                     ),
                   ),
                 ),
               ],
             ),
           ),
-          const SizedBox(height: 12),
-          // The roots live on their own page (2026-11-08).
-          FundamentVorschau(
-            key: fundamentKey,
-            bereiche: bereiche,
-            onTap: onFundament,
-          ),
+          // The Fundament card left Heute (Aufräumen 2027-01-01): the same
+          // numbers are one tap away on the Fundament page.
         ],
       ),
     );
@@ -465,19 +449,19 @@ class HeuteFeld extends StatelessWidget {
   }
 }
 
-/// Days in a row with the gold sprout, below a hairline the photo.
+/// Days in a row with the gold sprout. The photo moved out (Aufräumen
+/// 2027-01-01): on photo day it is a point in "Heute dran", otherwise it
+/// lives on the Körper page.
 class _TageFeld extends StatelessWidget {
   const _TageFeld({
     required this.streak,
     required this.jubelTick,
     required this.blatt,
-    required this.foto,
   });
 
   final int streak;
   final int jubelTick;
   final bool blatt;
-  final Widget foto;
 
   @override
   Widget build(BuildContext context) {
@@ -514,10 +498,6 @@ class _TageFeld extends StatelessWidget {
                 ),
               ),
             ),
-            const SizedBox(height: 12),
-            const Divider(height: 1, thickness: 1, color: Umbau.linie),
-            const SizedBox(height: 9),
-            foto,
           ],
         ),
         Positioned(

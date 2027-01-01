@@ -55,7 +55,6 @@ void main() {
     expect(find.text('Licht am Morgen'), findsNothing);
     expect(find.text('Aufgewacht · frisch'), findsOneWidget);
     expect(find.text('Um 21:30 startet deine Abendroutine'), findsOneWidget);
-    expect(find.text('mit 7 Stunden oder mehr'), findsOneWidget);
 
     for (final s in ['Nacht', 'Abend']) {
       await tester.tap(find.byKey(ValueKey('seite-$s')));

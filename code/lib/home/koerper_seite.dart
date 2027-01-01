@@ -461,8 +461,12 @@ extension _Koerper on _HomePageState {
                         .reduce(math.max))
           ('Neuer Bestwert: $n', w.last.$1),
     ]..sort((a, b) => b.$2.compareTo(a.$2));
+    // Only the records: the training days already stand in the week
+    // (Aufräumen 2027-01-01). Hidden while there is none.
     final geschafftListe = [
-      for (final g in geschafftT.take(4)) (g.$1, tagKurz(g.$2)),
+      for (final g
+          in geschafftT.where((g) => g.$1.startsWith('Neuer Bestwert')).take(4))
+        (g.$1, tagKurz(g.$2)),
     ];
     final wocheText = geplant == 0 ? '$gemacht' : '$gemacht/$geplant';
     final fertigeUebungen = heuteListe.where((x) => x.fertig).length;
@@ -1450,7 +1454,7 @@ extension _Koerper on _HomePageState {
           coach: _coach(
             b,
             morgen == null
-                ? 'Guten Morgen. Wie bist du aufgewacht? Daraus kommt dein '
+                ? 'Guten Morgen. Ein Tipp im Himmel unten, dann steht dein '
                       'Schlafwert.'
                 : today.hour < 12
                 ? 'Schlafwert ${morgen.wert} heute. Jetzt 5 Minuten raus ins '
@@ -1499,7 +1503,10 @@ extension _Koerper on _HomePageState {
           ),
           aufbau: BAufbau(
             dafuer: dafuer,
-            jetzt: morgen == null
+            // Without an answer the sky picture below asks; "Jetzt dran"
+            // shows the day instead of asking a second time (Aufräumen
+            // 2027-01-01).
+            jetzt: morgen == null && dranTitel == null
                 ? const BJetzt(
                     titel: 'Wie bist du aufgewacht?',
                     text: 'Ein Tipp, dann steht dein Schlafwert.',
@@ -1517,11 +1524,13 @@ extension _Koerper on _HomePageState {
                     titel: dranTitel.$1,
                     text: today.hour < 12
                         ? 'Das macht dich wach und stellt deine innere Uhr.'
+                        : morgen == null
+                        ? 'Das ist als Nächstes dran.'
                         : 'Dein Morgen ist erledigt. Das ist als Nächstes '
                               'dran.',
-                    ring: morgen.wert / 100,
-                    mitte: '${morgen.wert}',
-                    unter: 'Schlafwert',
+                    ring: morgen == null ? null : morgen.wert / 100,
+                    mitte: morgen == null ? '' : '${morgen.wert}',
+                    unter: morgen == null ? '' : 'Schlafwert',
                     knopf: (dranTitel.$2, dran!.$4),
                     zeilen: [for (final z in tagZeilen) (z.$1, z.$2)],
                     haken: [for (final z in tagZeilen) z.$3],
