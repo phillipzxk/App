@@ -25,6 +25,20 @@ extension _Mindset on _HomePageState {
     ];
   }
 
+  /// The dark full-screen moment "Kopf frei" (Entwurf 3).
+  Future<void> _oeffneKopfFrei() {
+    final tage = checkInStreak(_checkIns, widget.clock());
+    return Navigator.of(context).push(
+      MaterialPageRoute<void>(
+        fullscreenDialog: true,
+        builder: (_) => KopfFreiSeite(
+          u: _mindsetUmfeld,
+          erfolg: tage >= 2 ? 'Seit $tage Tagen am Stück eingecheckt.' : '',
+        ),
+      ),
+    );
+  }
+
   /// Ticks today's "Kopf frei" step off, or on again.
   Future<void> _kopfSchrittUmschalten() async {
     final k = _mindset.d.kopfSchrittAm(dayKey(widget.clock()));
@@ -171,9 +185,8 @@ extension _Mindset on _HomePageState {
     final sorgenF = _mFeld(
       'Kopf frei',
       Icons.cloud_outlined,
-      'Schreib einfach los, ohne Ordnung. Ich sortiere es und gebe dir '
-          'einen kleinen Schritt.',
-      (u) => KopfFreiSeite(u: u),
+      'Ein kurzer Moment nur für dich.',
+      (u) => MainButton(label: 'Kopf frei öffnen', onPressed: _oeffneKopfFrei),
     );
     final abendF = _mFeld(
       'Frage heute Abend',
@@ -639,12 +652,8 @@ extension _Mindset on _HomePageState {
         aufbau: BAufbau(
           dafuer: dafuer,
           oben: BOben(
-            label: 'Kopf frei',
-            titel: 'Zu viel im Kopf?',
-            text:
-                'Schreib es raus. Ich sortiere es und gebe dir einen kleinen '
-                'Schritt.',
-            knopf: ('Kopf frei machen', 'm-sorgen'),
+            frage: 'Zu viel im Kopf?',
+            knopf: ('Kopf frei', 'm-sorgen'),
             schritt: d.kopfSchrittAm(heuteKey)?.text,
             schrittErledigt: d.kopfSchrittAm(heuteKey)?.erledigt ?? false,
             onSchritt: () => _kopfSchrittUmschalten(),
@@ -715,6 +724,7 @@ extension _Mindset on _HomePageState {
             icon: Icons.cloud_outlined,
             text: 'Was geht dir gerade durch den Kopf?',
             unter: 'Schreiben ›',
+            onKnopf: _oeffneKopfFrei,
             feld: sorgenF,
           ),
           BKachel(

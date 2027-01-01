@@ -765,21 +765,20 @@ class RemoteCoach
     UserProfile profile,
     String text,
     String kontext,
+    String erfolg,
   ) async {
     final d = await _mindset('kopffrei', profile, {
       'text': text,
       'kontext': kontext,
+      'erfolg': erfolg,
     });
     if (d == null) return null;
     final krise = d['krise'] == true;
-    final liegt = _text(d['liegt'], 200);
-    final abstand = _text(d['abstand'], 300);
-    if (!krise && (liegt == null || abstand == null)) return null;
+    final nachricht = _text(d['nachricht'], 500);
+    if (nachricht == null && !krise) return null;
     return (
-      liegt: liegt ?? '',
-      nicht: _text(d['nicht'], 200) ?? '',
-      abstand: abstand ?? '',
-      schritt: krise ? null : _text(d['schritt'], 120),
+      nachricht: nachricht ?? '',
+      schritt: krise ? null : _text(d['schritt'], 100),
       krise: krise,
     );
   }

@@ -55,12 +55,11 @@ class _Coach extends NoFeedCoach implements MindsetCoach {
     UserProfile profile,
     String text,
     String kontext,
+    String erfolg,
   ) async => text.contains('nicht mehr leben')
-      ? (liegt: '', nicht: '', abstand: '', schritt: null, krise: true)
+      ? (nachricht: 'Bleib jetzt nicht allein.', schritt: null, krise: true)
       : (
-          liegt: 'Heute Abend anrufen',
-          nicht: 'Wie schnell er gesund wird',
-          abstand: 'In einem Jahr zählt, dass du da warst.',
+          nachricht: 'Wie weit andere sind, liegt nicht bei dir. $erfolg',
           schritt: '10 Minuten telefonieren',
           krise: false,
         );
@@ -407,24 +406,25 @@ void main() {
       expect(feed.mindset.praxis, 'Stille am Morgen');
     });
 
-    testWidgets('Kopf frei: sorted, one step goes into Heute dran', (
+    Future<void> loslassen(WidgetTester tester, String text) async {
+      await openKachel(tester, 'm-sorgen');
+      await tester.enterText(find.byKey(const ValueKey('kopf-feld')), text);
+      await tester.tap(find.byKey(const ValueKey('kopf-loslassen')));
+      await tester.pump();
+      expect(find.byKey(const ValueKey('kopf-los')), findsOneWidget);
+      await tester.pump(const Duration(seconds: 5));
+      await tester.pumpAndSettle();
+    }
+
+    testWidgets('Kopf frei: let go, personal answer, step into Heute dran', (
       tester,
     ) async {
       final feed = await _start(tester);
-      await openKachel(tester, 'm-sorgen');
-      await tester.enterText(
-        find.byKey(const ValueKey('kopf-feld')),
-        'Mein Vater ist krank.',
-      );
-      await _tippe(tester, 'kopf-abgeben');
-      expect(find.text('Heute Abend anrufen'), findsOneWidget);
-      expect(
-        find.text('In einem Jahr zählt, dass du da warst.'),
-        findsOneWidget,
-      );
+      await loslassen(tester, 'Alle sind weiter als ich.');
+      expect(find.byKey(const ValueKey('kopf-nachricht')), findsOneWidget);
       expect(find.text(kopfFreiHilfe), findsOneWidget);
-      expect(feed.mindset.sorgen.single.nicht, 'Wie schnell er gesund wird');
-      await _tippe(tester, 'kopf-heute');
+      await tester.tap(find.byKey(const ValueKey('kopf-heute')));
+      await tester.pumpAndSettle();
       final k = feed.mindset.kopfSchrittAm(dayKey(fixedNow))!;
       expect(k.text, '10 Minuten telefonieren');
       expect(k.erledigt, isFalse);
@@ -435,14 +435,9 @@ void main() {
       tester,
     ) async {
       await _start(tester);
-      await openKachel(tester, 'm-sorgen');
-      await tester.enterText(
-        find.byKey(const ValueKey('kopf-feld')),
-        'Ich will nicht mehr leben.',
-      );
-      await _tippe(tester, 'kopf-abgeben');
+      await loslassen(tester, 'Ich will nicht mehr leben.');
       expect(find.byKey(const ValueKey('kopf-krise')), findsOneWidget);
-      expect(find.byKey(const ValueKey('kopf-schritt')), findsNothing);
+      expect(find.byKey(const ValueKey('kopf-heute')), findsNothing);
     });
 
     testWidgets('evening answer forms the Leitsatz', (tester) async {

@@ -7,13 +7,7 @@ import 'mindset_data.dart';
 /// return null (no coach or not reachable); the page then has its own
 /// fallback.
 /// The coach's answer on "Kopf frei".
-typedef KopfFreiAntwort = ({
-  String liegt,
-  String nicht,
-  String abstand,
-  String? schritt,
-  bool krise,
-});
+typedef KopfFreiAntwort = ({String nachricht, String? schritt, bool krise});
 
 abstract class MindsetCoach {
   /// The 2-minute first step for a stone. With [eigener] the user named it
@@ -39,13 +33,14 @@ abstract class MindsetCoach {
     String kontext,
   );
 
-  /// "Kopf frei": what is up to the user and what not, one sentence with
-  /// distance and one small step for today. [krise] = the text sounds like
-  /// a crisis; then the page shows the help hint instead of the step.
+  /// "Kopf frei": three personal sentences (name, Warum, what already
+  /// works, from [erfolg]) and one small step for today. [krise] = the text
+  /// sounds like a crisis; then the page shows the help hint, no step.
   Future<KopfFreiAntwort?> kopfFrei(
     UserProfile profile,
     String text,
     String kontext,
+    String erfolg,
   );
 
   /// The guiding sentence from all evening answers so far.
@@ -85,6 +80,7 @@ class NoMindsetCoach implements MindsetCoach {
     UserProfile profile,
     String text,
     String kontext,
+    String erfolg,
   ) async => null;
 
   @override

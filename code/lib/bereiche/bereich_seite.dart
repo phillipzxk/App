@@ -272,25 +272,23 @@ class BAufbau {
   final List<BMehr> mehr;
 }
 
-/// A glass card above "Jetzt dran": label, title, text, a gold button that
-/// opens a tile, and optionally today's step from it.
+/// A slim glass row above "Jetzt dran" (Mindset Ruhe: "Zu viel im Kopf?
+/// Kopf frei ›", Entwurf 3 2027-01-01). With a step for today, the row
+/// shows it with a circle to tick it off instead of the question.
 class BOben {
   const BOben({
-    required this.label,
-    required this.titel,
-    required this.text,
+    required this.frage,
     required this.knopf,
     this.schritt,
     this.schrittErledigt = false,
     this.onSchritt,
   });
 
-  final String label, titel, text;
+  final String frage;
 
-  /// Button label and the tile it opens.
+  /// Label on the right and the tile it opens.
   final (String, String) knopf;
 
-  /// Today's step, shown as a row with a circle to tick it off.
   final String? schritt;
   final bool schrittErledigt;
   final VoidCallback? onSchritt;
@@ -2314,92 +2312,85 @@ class _BildSeiteViewState extends State<_BildSeiteView>
     child: child,
   );
 
-  Widget _obenKarte(BOben o) => _glas(
-    key: const ValueKey('oben-karte'),
-    child: Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        Text(o.label.toUpperCase(), style: Umbau.label),
-        const SizedBox(height: 6),
-        Text(
-          o.titel,
-          style: const TextStyle(
-            fontFamily: 'Sora',
-            fontWeight: FontWeight.w700,
-            fontSize: 19,
-            height: 1.2,
-            color: CoachStyle.cream,
-          ),
+  Widget _obenKarte(BOben o) {
+    final rechtsText = Padding(
+      padding: const EdgeInsets.symmetric(vertical: 4),
+      child: Text(
+        '${o.knopf.$1} ›',
+        style: const TextStyle(
+          fontFamily: 'Sora',
+          fontWeight: FontWeight.w600,
+          fontSize: 14,
+          color: CoachStyle.goldLight,
         ),
-        const SizedBox(height: 4),
-        Text(o.text, style: Glas.tSoft.copyWith(fontSize: 14)),
-        if (o.schritt case final t?) ...[
-          const SizedBox(height: 12),
-          GestureDetector(
-            key: const ValueKey('oben-schritt'),
-            behavior: HitTestBehavior.opaque,
-            onTap: o.onSchritt,
-            child: Row(
-              children: [
-                Container(
-                  width: 22,
-                  height: 22,
-                  decoration: BoxDecoration(
-                    shape: BoxShape.circle,
-                    gradient: o.schrittErledigt ? Umbau.grad : null,
-                    border: o.schrittErledigt
-                        ? null
-                        : Border.all(color: CoachStyle.goldLight, width: 1.5),
-                  ),
-                  child: o.schrittErledigt
-                      ? const Icon(
-                          Icons.check_rounded,
-                          size: 15,
-                          color: Umbau.tinte,
-                        )
+      ),
+    );
+    final rechts = _tipp(o.knopf.$2, art: 'oben', rechtsText);
+    final links = switch (o.schritt) {
+      final t? => GestureDetector(
+        key: const ValueKey('oben-schritt'),
+        behavior: HitTestBehavior.opaque,
+        onTap: o.onSchritt,
+        child: Row(
+          children: [
+            Container(
+              width: 22,
+              height: 22,
+              decoration: BoxDecoration(
+                shape: BoxShape.circle,
+                gradient: o.schrittErledigt ? Umbau.grad : null,
+                border: o.schrittErledigt
+                    ? null
+                    : Border.all(color: CoachStyle.goldLight, width: 1.5),
+              ),
+              child: o.schrittErledigt
+                  ? const Icon(
+                      Icons.check_rounded,
+                      size: 15,
+                      color: Umbau.tinte,
+                    )
+                  : null,
+            ),
+            const SizedBox(width: 10),
+            Expanded(
+              child: Text(
+                t,
+                maxLines: 2,
+                overflow: TextOverflow.ellipsis,
+                style: Glas.tText.copyWith(
+                  fontSize: 14,
+                  decoration: o.schrittErledigt
+                      ? TextDecoration.lineThrough
                       : null,
                 ),
-                const SizedBox(width: 12),
-                Expanded(
-                  child: Text(
-                    t,
-                    style: Glas.tText.copyWith(
-                      fontSize: 14,
-                      decoration: o.schrittErledigt
-                          ? TextDecoration.lineThrough
-                          : null,
-                    ),
-                  ),
-                ),
-              ],
-            ),
-          ),
-        ],
-        const SizedBox(height: 14),
-        _tipp(
-          o.knopf.$2,
-          art: 'oben',
-          Container(
-            height: 46,
-            alignment: Alignment.center,
-            decoration: BoxDecoration(
-              gradient: Umbau.grad,
-              borderRadius: BorderRadius.circular(999),
-            ),
-            child: Text(
-              o.knopf.$1,
-              style: const TextStyle(
-                fontFamily: 'Sora',
-                fontWeight: FontWeight.w600,
-                fontSize: 14.5,
-                color: CoachStyle.goldInk,
               ),
             ),
-          ),
+          ],
         ),
-      ],
-    ),
-  );
+      ),
+      null => Text(o.frage, style: Glas.tText.copyWith(fontSize: 14.5)),
+    };
+    Widget zeile(Widget rechts) => Container(
+      key: const ValueKey('oben-karte'),
+      padding: const EdgeInsets.fromLTRB(18, 12, 16, 12),
+      decoration: BoxDecoration(
+        color: Klar.glas,
+        borderRadius: BorderRadius.circular(22),
+      ),
+      child: Row(
+        children: [
+          Expanded(child: links),
+          const SizedBox(width: 12),
+          rechts,
+        ],
+      ),
+    );
+    // Without a step the whole row opens; with one, the circle ticks it
+    // and only the label on the right opens.
+    return o.schritt == null
+        ? _tipp(o.knopf.$2, art: 'oben', zeile(rechtsText))
+        : zeile(rechts);
+  }
 
   /// The new structure: one thing first, motivation next, the rest calm.
   Widget _aufbau(BAufbau a) {
