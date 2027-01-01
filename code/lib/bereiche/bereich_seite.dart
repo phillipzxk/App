@@ -231,7 +231,12 @@ class BAufbau {
     this.mitBild = true,
     this.mitUnterbau = true,
     this.mitMehr = true,
+    this.oben,
   });
+
+  /// A card above "Jetzt dran" (Mindset Ruhe: "Kopf frei", Phillip "A"
+  /// 2027-01-01).
+  final BOben? oben;
 
   /// False leaves out the big picture (Training Heute, whose exercises
   /// stand in "Jetzt dran"; Rundgang 2026-11-28).
@@ -265,6 +270,30 @@ class BAufbau {
   /// Left empty, the list is built from the numbers under the picture
   /// and the page's tiles.
   final List<BMehr> mehr;
+}
+
+/// A glass card above "Jetzt dran": label, title, text, a gold button that
+/// opens a tile, and optionally today's step from it.
+class BOben {
+  const BOben({
+    required this.label,
+    required this.titel,
+    required this.text,
+    required this.knopf,
+    this.schritt,
+    this.schrittErledigt = false,
+    this.onSchritt,
+  });
+
+  final String label, titel, text;
+
+  /// Button label and the tile it opens.
+  final (String, String) knopf;
+
+  /// Today's step, shown as a row with a circle to tick it off.
+  final String? schritt;
+  final bool schrittErledigt;
+  final VoidCallback? onSchritt;
 }
 
 /// One of the four pages of an area (segmented bar + swipe).
@@ -2285,6 +2314,93 @@ class _BildSeiteViewState extends State<_BildSeiteView>
     child: child,
   );
 
+  Widget _obenKarte(BOben o) => _glas(
+    key: const ValueKey('oben-karte'),
+    child: Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Text(o.label.toUpperCase(), style: Umbau.label),
+        const SizedBox(height: 6),
+        Text(
+          o.titel,
+          style: const TextStyle(
+            fontFamily: 'Sora',
+            fontWeight: FontWeight.w700,
+            fontSize: 19,
+            height: 1.2,
+            color: CoachStyle.cream,
+          ),
+        ),
+        const SizedBox(height: 4),
+        Text(o.text, style: Glas.tSoft.copyWith(fontSize: 14)),
+        if (o.schritt case final t?) ...[
+          const SizedBox(height: 12),
+          GestureDetector(
+            key: const ValueKey('oben-schritt'),
+            behavior: HitTestBehavior.opaque,
+            onTap: o.onSchritt,
+            child: Row(
+              children: [
+                Container(
+                  width: 22,
+                  height: 22,
+                  decoration: BoxDecoration(
+                    shape: BoxShape.circle,
+                    gradient: o.schrittErledigt ? Umbau.grad : null,
+                    border: o.schrittErledigt
+                        ? null
+                        : Border.all(color: CoachStyle.goldLight, width: 1.5),
+                  ),
+                  child: o.schrittErledigt
+                      ? const Icon(
+                          Icons.check_rounded,
+                          size: 15,
+                          color: Umbau.tinte,
+                        )
+                      : null,
+                ),
+                const SizedBox(width: 12),
+                Expanded(
+                  child: Text(
+                    t,
+                    style: Glas.tText.copyWith(
+                      fontSize: 14,
+                      decoration: o.schrittErledigt
+                          ? TextDecoration.lineThrough
+                          : null,
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ],
+        const SizedBox(height: 14),
+        _tipp(
+          o.knopf.$2,
+          art: 'oben',
+          Container(
+            height: 46,
+            alignment: Alignment.center,
+            decoration: BoxDecoration(
+              gradient: Umbau.grad,
+              borderRadius: BorderRadius.circular(999),
+            ),
+            child: Text(
+              o.knopf.$1,
+              style: const TextStyle(
+                fontFamily: 'Sora',
+                fontWeight: FontWeight.w600,
+                fontSize: 14.5,
+                color: CoachStyle.goldInk,
+              ),
+            ),
+          ),
+        ),
+      ],
+    ),
+  );
+
   /// The new structure: one thing first, motivation next, the rest calm.
   Widget _aufbau(BAufbau a) {
     final j = a.jetzt;
@@ -2298,6 +2414,10 @@ class _BildSeiteViewState extends State<_BildSeiteView>
       children: [
         _coachZeile(),
         const SizedBox(height: 12),
+        if (a.oben case final o?) ...[
+          _obenKarte(o),
+          const SizedBox(height: 12),
+        ],
         RingKachel(
           key: const ValueKey('jetzt-dran'),
           child: Column(

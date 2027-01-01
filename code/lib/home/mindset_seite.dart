@@ -25,6 +25,15 @@ extension _Mindset on _HomePageState {
     ];
   }
 
+  /// Ticks today's "Kopf frei" step off, or on again.
+  Future<void> _kopfSchrittUmschalten() async {
+    final k = _mindset.d.kopfSchrittAm(dayKey(widget.clock()));
+    if (k == null) return;
+    await _mindset.setze(
+      _mindset.d.copyWith(kopfSchritt: k.mitErledigt(!k.erledigt)),
+    );
+  }
+
   MindsetUmfeld get _mindsetUmfeld => MindsetUmfeld(
     stand: _mindset,
     profile: widget.profile,
@@ -160,10 +169,11 @@ extension _Mindset on _HomePageState {
       (u) => WerteSeite(u: u),
     );
     final sorgenF = _mFeld(
-      'Sorgen abgeben',
+      'Kopf frei',
       Icons.cloud_outlined,
-      'Schreib einfach los, ohne Ordnung. Ich sortiere mit dir.',
-      (u) => SorgenSeite(u: u),
+      'Schreib einfach los, ohne Ordnung. Ich sortiere es und gebe dir '
+          'einen kleinen Schritt.',
+      (u) => KopfFreiSeite(u: u),
     );
     final abendF = _mFeld(
       'Frage heute Abend',
@@ -628,6 +638,17 @@ extension _Mindset on _HomePageState {
         ),
         aufbau: BAufbau(
           dafuer: dafuer,
+          oben: BOben(
+            label: 'Kopf frei',
+            titel: 'Zu viel im Kopf?',
+            text:
+                'Schreib es raus. Ich sortiere es und gebe dir einen kleinen '
+                'Schritt.',
+            knopf: ('Kopf frei machen', 'm-sorgen'),
+            schritt: d.kopfSchrittAm(heuteKey)?.text,
+            schrittErledigt: d.kopfSchrittAm(heuteKey)?.erledigt ?? false,
+            onSchritt: () => _kopfSchrittUmschalten(),
+          ),
           jetzt: ruheHeute
               ? BJetzt(
                   fertig: true,
@@ -666,7 +687,7 @@ extension _Mindset on _HomePageState {
               wert: d.werte.isEmpty ? null : '$gelebt/${d.werte.length}',
               ziel: 'm-werte',
             ),
-            const BMehr('Sorgen abgeben', ziel: 'm-sorgen'),
+            const BMehr('Kopf frei', ziel: 'm-sorgen'),
             const BMehr('Ruhe-Knopf einstellen', ziel: 'm-ruhe-seite'),
             BMehr(
               'Frage heute Abend',
@@ -690,9 +711,9 @@ extension _Mindset on _HomePageState {
           ),
           BKachel(
             id: 'm-sorgen',
-            titel: 'Sorgen abgeben',
+            titel: 'Kopf frei',
             icon: Icons.cloud_outlined,
-            text: 'Was bedrückt dich gerade?',
+            text: 'Was geht dir gerade durch den Kopf?',
             unter: 'Schreiben ›',
             feld: sorgenF,
           ),

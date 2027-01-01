@@ -327,6 +327,41 @@ class Lebensziel {
       Lebensziel(text: '${j['text']}', bereich: '${j['bereich'] ?? ''}');
 }
 
+/// Today's small step from "Kopf frei" (Phillip "A" 2027-01-01): shows
+/// once in "Heute dran" at [minute] and on the Ruhe card until ticked.
+class KopfSchritt {
+  const KopfSchritt({
+    required this.tag,
+    required this.text,
+    required this.minute,
+    this.erledigt = false,
+  });
+
+  final String tag;
+  final String text;
+
+  /// Minutes after midnight where it sits on today's arc.
+  final int minute;
+  final bool erledigt;
+
+  KopfSchritt mitErledigt(bool e) =>
+      KopfSchritt(tag: tag, text: text, minute: minute, erledigt: e);
+
+  Map<String, dynamic> toJson() => {
+    'tag': tag,
+    'text': text,
+    'minute': minute,
+    'erledigt': erledigt,
+  };
+
+  factory KopfSchritt.fromJson(Map<String, dynamic> j) => KopfSchritt(
+    tag: '${j['tag']}',
+    text: '${j['text']}',
+    minute: (j['minute'] as num?)?.toInt() ?? 12 * 60,
+    erledigt: j['erledigt'] == true,
+  );
+}
+
 class MindsetDaten {
   const MindsetDaten({
     this.steine = const [],
@@ -343,7 +378,15 @@ class MindsetDaten {
     this.raeder = const [],
     this.briefe = const [],
     this.ziele = const [],
+    this.kopfSchritt,
   });
+
+  /// Today's step from "Kopf frei", null when none was taken over.
+  final KopfSchritt? kopfSchritt;
+
+  /// The step only while it belongs to [tag].
+  KopfSchritt? kopfSchrittAm(String tag) =>
+      kopfSchritt?.tag == tag ? kopfSchritt : null;
 
   final List<Stein> steine;
   final List<Ausrede> ausreden;
@@ -383,6 +426,7 @@ class MindsetDaten {
     List<Lebensrad>? raeder,
     List<Brief>? briefe,
     List<Lebensziel>? ziele,
+    KopfSchritt? kopfSchritt,
   }) => MindsetDaten(
     steine: steine ?? this.steine,
     ausreden: ausreden ?? this.ausreden,
@@ -398,6 +442,7 @@ class MindsetDaten {
     raeder: raeder ?? this.raeder,
     briefe: briefe ?? this.briefe,
     ziele: ziele ?? this.ziele,
+    kopfSchritt: kopfSchritt ?? this.kopfSchritt,
   );
 
   /// Stones still on the mountain, oldest first.
@@ -446,6 +491,7 @@ class MindsetDaten {
     'raeder': [for (final r in raeder) r.toJson()],
     'briefe': [for (final b in briefe) b.toJson()],
     'ziele': [for (final z in ziele) z.toJson()],
+    if (kopfSchritt case final k?) 'kopf_schritt': k.toJson(),
   };
 
   factory MindsetDaten.fromJson(Map<String, dynamic> j) {
@@ -473,6 +519,11 @@ class MindsetDaten {
       raeder: _liste(j['raeder'], Lebensrad.fromJson),
       briefe: _liste(j['briefe'], Brief.fromJson),
       ziele: _liste(j['ziele'], Lebensziel.fromJson),
+      kopfSchritt: j['kopf_schritt'] is Map
+          ? KopfSchritt.fromJson(
+              Map<String, dynamic>.from(j['kopf_schritt'] as Map),
+            )
+          : null,
     );
   }
 }

@@ -1697,6 +1697,16 @@ class _HomePageState extends State<HomePage> {
               titel: p.was,
               text: p.warum,
             ),
+      // The small step from "Kopf frei", once, where it was taken over.
+      if (_mindset.d.kopfSchrittAm(dayKey(jetzt)) case final k?)
+        BogenPunkt(
+          id: 'kopf',
+          minute: k.minute < start ? k.minute + 1440 : k.minute,
+          art: 'Coach',
+          titel: k.text,
+          text: k.erledigt ? 'Kopf frei · erledigt' : 'Kopf frei',
+          erledigt: k.erledigt,
+        ),
       if (bz != null)
         BogenPunkt(
           id: 'bett',
@@ -1827,6 +1837,7 @@ class _HomePageState extends State<HomePage> {
                     for (final p in _tagesPunkte().punkte)
                       if (p.id.startsWith('supp-') ||
                           p.id == 'routine' ||
+                          p.id == 'kopf' ||
                           p.id.startsWith('coach-'))
                         (
                           minute: p.minute,

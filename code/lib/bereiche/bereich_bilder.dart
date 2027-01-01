@@ -2210,7 +2210,7 @@ class _RuheMaler extends _Maler {
     }
     _text(
       c,
-      'Sorgen abgeben',
+      'Kopf frei',
       const Offset(151, 282),
       size: 12,
       weight: FontWeight.w700,

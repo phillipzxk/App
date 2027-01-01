@@ -761,30 +761,27 @@ class RemoteCoach
   );
 
   @override
-  Future<({List<Sorge> sorgen, String? satz})?> sorgen(
+  Future<KopfFreiAntwort?> kopfFrei(
     UserProfile profile,
     String text,
     String kontext,
   ) async {
-    final d = await _mindset('sorgen', profile, {
+    final d = await _mindset('kopffrei', profile, {
       'text': text,
       'kontext': kontext,
     });
     if (d == null) return null;
-    final sorgen = [
-      for (final x in d['sorgen'] as List? ?? const [])
-        if (x is Map &&
-            _text(x['sorge'], 200) != null &&
-            _text(x['aendern'], 300) != null)
-          Sorge(
-            tag: '',
-            text: _text(x['sorge'], 200)!,
-            aendern: _text(x['aendern'], 300)!,
-            nicht: _text(x['nicht'], 300) ?? '',
-          ),
-    ];
-    if (sorgen.isEmpty) return null;
-    return (sorgen: sorgen, satz: _text(d['satz'], 300));
+    final krise = d['krise'] == true;
+    final liegt = _text(d['liegt'], 200);
+    final abstand = _text(d['abstand'], 300);
+    if (!krise && (liegt == null || abstand == null)) return null;
+    return (
+      liegt: liegt ?? '',
+      nicht: _text(d['nicht'], 200) ?? '',
+      abstand: abstand ?? '',
+      schritt: krise ? null : _text(d['schritt'], 120),
+      krise: krise,
+    );
   }
 
   @override

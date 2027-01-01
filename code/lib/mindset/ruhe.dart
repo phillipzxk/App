@@ -8,6 +8,7 @@ import '../ui/takt.dart';
 import '../bereiche/glas.dart';
 import '../checkin/checkin.dart';
 import '../ui/coach_style.dart';
+import 'mindset_coach.dart';
 import 'mindset_data.dart';
 import 'mindset_logik.dart';
 import 'mindset_ui.dart';
@@ -519,23 +520,31 @@ class _Note extends StatelessWidget {
   );
 }
 
-/// Sorgen abgeben: write freely, the coach sorts it into what the user can
-/// change and what is not up to them; changeable things can become stones.
-class SorgenSeite extends StatefulWidget {
-  const SorgenSeite({super.key, required this.u});
+/// Kopf frei (was "Sorgen abgeben"; Phillip "A" 2027-01-01, vault
+/// Umsetzung/Kopf frei.md): write freely, the coach says what is up to the
+/// user and what not, gives one sentence with distance and one small step
+/// for today, which "Mach ich heute" puts into "Heute dran". A text that
+/// sounds like a crisis gets the help hint instead of a step.
+class KopfFreiSeite extends StatefulWidget {
+  const KopfFreiSeite({super.key, required this.u});
   final MindsetUmfeld u;
 
   @override
-  State<SorgenSeite> createState() => _SorgenSeiteState();
+  State<KopfFreiSeite> createState() => _KopfFreiSeiteState();
 }
 
-class _SorgenSeiteState extends State<SorgenSeite> {
+/// Always shown small under the answer.
+const kopfFreiHilfe =
+    'Wenn es dir länger schlecht geht: Telefonseelsorge 0800\u00a0111\u00a00\u00a0111, '
+    'kostenlos, rund um die Uhr.';
+
+class _KopfFreiSeiteState extends State<KopfFreiSeite> {
   MindsetUmfeld get u => widget.u;
   final _text = TextEditingController();
   bool _laedt = false;
-  List<Sorge>? _neu;
-  String? _satz;
   bool _fehler = false;
+  KopfFreiAntwort? _antwort;
+  Sorge? _neu;
 
   @override
   void dispose() {
@@ -550,57 +559,60 @@ class _SorgenSeiteState extends State<SorgenSeite> {
       _laedt = true;
       _fehler = false;
     });
-    final r = await u.coach.sorgen(
+    final r = await u.coach.kopfFrei(
       u.profile,
       t,
       mindsetKontext(u.stand.d, u.jetzt()),
     );
     if (!mounted) return;
-    if (r == null || r.sorgen.isEmpty) {
+    if (r == null) {
       setState(() {
         _laedt = false;
         _fehler = true;
       });
       return;
     }
-    final tag = dayKey(u.jetzt());
-    final sorgen = [
-      for (final s in r.sorgen)
-        Sorge(tag: tag, text: s.text, aendern: s.aendern, nicht: s.nicht),
-    ];
+    final sorge = Sorge(
+      tag: dayKey(u.jetzt()),
+      text: t.length > 140 ? '${t.substring(0, 139)}…' : t,
+      aendern: r.liegt,
+      nicht: r.nicht,
+    );
     await u.stand.setze(
-      u.stand.d.copyWith(sorgen: [...u.stand.d.sorgen, ...sorgen]),
+      u.stand.d.copyWith(sorgen: [...u.stand.d.sorgen, sorge]),
     );
     _text.clear();
     setState(() {
       _laedt = false;
-      _neu = sorgen;
-      _satz =
-          r.satz ?? 'Beides darf da sein. Kümmere dich nur um die linke Seite.';
+      _antwort = r;
+      _neu = sorge;
     });
   }
 
-  Future<void> _alsStein(Sorge s) async {
-    final d = u.stand.d;
-    if (d.steine.any((x) => x.titel == s.aendern && x.erledigt == null)) return;
+  bool _uebernommen(String schritt) =>
+      u.stand.d.kopfSchrittAm(dayKey(u.jetzt()))?.text == schritt;
+
+  Future<void> _machIchHeute(String schritt) async {
+    if (_uebernommen(schritt)) return;
+    final j = u.jetzt();
+    // Half an hour from now, so it is the next thing on the arc.
+    final minute = math.min(j.hour * 60 + j.minute + 30, 23 * 60 + 30);
     await u.stand.setze(
-      d.mitStein(
-        Stein(
-          id: 'st${u.jetzt().microsecondsSinceEpoch}',
-          titel: s.aendern,
-          schritt: 'Nur 2 Minuten: damit anfangen.',
-          seit: dayKey(u.jetzt()),
-        ),
+      u.stand.d.copyWith(
+        kopfSchritt: KopfSchritt(tag: dayKey(j), text: schritt, minute: minute),
       ),
     );
-    if (mounted) hinweis(context, 'Liegt jetzt als Stein auf deinem Berg.');
+    if (!mounted) return;
+    setState(() {});
+    hinweis(context, 'Steht jetzt in Heute dran.');
   }
 
   @override
   Widget build(BuildContext context) {
+    final r = _antwort;
     final alt = [
       for (final s in u.stand.d.sorgen.reversed)
-        if (_neu == null || !_neu!.contains(s)) s,
+        if (s != _neu) s,
     ];
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -609,14 +621,14 @@ class _SorgenSeiteState extends State<SorgenSeite> {
           label: 'Raus damit, ohne Ordnung',
           children: [
             GlasFeld(
-              key: const ValueKey('sorgen-feld'),
+              key: const ValueKey('kopf-feld'),
               controller: _text,
-              hint: 'Was bedrückt dich gerade?',
+              hint: 'Was geht dir gerade durch den Kopf?',
               zeilen: 4,
             ),
             const SizedBox(height: 10),
             GlasKnopf(
-              key: const ValueKey('sorgen-abgeben'),
+              key: const ValueKey('kopf-abgeben'),
               label: _laedt ? 'Ich sortiere …' : 'Abgeben',
               onTap: _laedt ? null : _abgeben,
             ),
@@ -630,16 +642,103 @@ class _SorgenSeiteState extends State<SorgenSeite> {
             ],
           ],
         ),
-        if (_neu != null) ...[
-          for (var i = 0; i < _neu!.length; i++)
-            _SorgeKarte(
-              key: ValueKey('sorge-$i'),
-              sorge: _neu![i],
-              onStein: () => _alsStein(_neu![i]),
-              steinKey: ValueKey('sorge-stein-$i'),
+        if (r != null && r.krise)
+          Block(
+            key: const ValueKey('kopf-krise'),
+            art: GlasArt.gold,
+            children: [
+              Text(
+                'Das klingt gerade richtig schwer. Bitte hol dir jetzt '
+                'Unterstützung: Telefonseelsorge 0800\u00a0111\u00a00\u00a0111, kostenlos '
+                'und rund um die Uhr. Im Notfall die 112.',
+                style: Glas.tText,
+              ),
+              if (r.abstand.isNotEmpty) ...[
+                const SizedBox(height: 10),
+                CoachZeile(r.abstand),
+              ],
+            ],
+          ),
+        if (r != null && !r.krise) ...[
+          Block(
+            key: const ValueKey('kopf-liegt'),
+            children: [
+              Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text('Liegt bei dir', style: Glas.tLabel),
+                        const SizedBox(height: 4),
+                        Text(r.liegt, style: Glas.tText.copyWith(fontSize: 14)),
+                      ],
+                    ),
+                  ),
+                  if (r.nicht.isNotEmpty) ...[
+                    const SizedBox(width: 12),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            'Liegt nicht bei dir',
+                            style: Glas.tLabel.copyWith(color: Glas.soft),
+                          ),
+                          const SizedBox(height: 4),
+                          Text(
+                            r.nicht,
+                            style: Glas.tSoft.copyWith(fontSize: 14),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ],
+                ],
+              ),
+            ],
+          ),
+          Block(
+            label: 'Mit Abstand',
+            children: [Text(r.abstand, style: Glas.tText)],
+          ),
+          if (r.schritt case final schritt?)
+            Block(
+              key: const ValueKey('kopf-schritt'),
+              label: 'Ein Schritt für heute',
+              art: GlasArt.gold,
+              children: [
+                Text(
+                  schritt,
+                  style: Glas.tText.copyWith(
+                    fontFamily: 'Sora',
+                    fontWeight: FontWeight.w700,
+                    fontSize: 17,
+                  ),
+                ),
+                const SizedBox(height: 10),
+                GlasKnopf(
+                  key: const ValueKey('kopf-heute'),
+                  label: _uebernommen(schritt)
+                      ? 'Steht in Heute dran'
+                      : 'Mach ich heute',
+                  onTap: _uebernommen(schritt)
+                      ? null
+                      : () => _machIchHeute(schritt),
+                ),
+              ],
             ),
-          Block(art: GlasArt.gold, children: [CoachZeile(_satz!)]),
         ],
+        if (r != null)
+          Padding(
+            padding: const EdgeInsets.fromLTRB(8, 12, 8, 0),
+            child: Text(
+              kopfFreiHilfe,
+              textAlign: TextAlign.center,
+              style: Glas.tSoft.copyWith(fontSize: 12),
+            ),
+          ),
         if (alt.isNotEmpty)
           Block(
             label: 'Schon abgegeben',
@@ -654,64 +753,6 @@ class _SorgenSeiteState extends State<SorgenSeite> {
       ],
     );
   }
-}
-
-class _SorgeKarte extends StatelessWidget {
-  const _SorgeKarte({
-    super.key,
-    required this.sorge,
-    required this.onStein,
-    required this.steinKey,
-  });
-  final Sorge sorge;
-  final VoidCallback onStein;
-  final Key steinKey;
-
-  @override
-  Widget build(BuildContext context) => Block(
-    children: [
-      Text('„${sorge.text}“', style: Glas.tText),
-      const SizedBox(height: 10),
-      Row(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text('Kannst du ändern', style: Glas.tLabel),
-                const SizedBox(height: 4),
-                Text(sorge.aendern, style: Glas.tText.copyWith(fontSize: 14)),
-                const SizedBox(height: 8),
-                GestureDetector(
-                  key: steinKey,
-                  onTap: onStein,
-                  child: Text(
-                    'Als Stein auf den Berg ›',
-                    style: Glas.tLabel.copyWith(color: CoachStyle.goldLight),
-                  ),
-                ),
-              ],
-            ),
-          ),
-          const SizedBox(width: 12),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  'Liegt nicht bei dir',
-                  style: Glas.tLabel.copyWith(color: Glas.soft),
-                ),
-                const SizedBox(height: 4),
-                Text(sorge.nicht, style: Glas.tSoft.copyWith(fontSize: 14)),
-              ],
-            ),
-          ),
-        ],
-      ),
-    ],
-  );
 }
 
 /// The evening question: one per night, the answers form the Leitsatz.
