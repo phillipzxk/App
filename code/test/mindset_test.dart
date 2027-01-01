@@ -6,6 +6,7 @@ import 'package:coach_app/mindset/berg.dart';
 import 'package:coach_app/mindset/mindset_coach.dart';
 import 'package:coach_app/mindset/mindset_data.dart';
 import 'package:coach_app/mindset/mindset_logik.dart';
+import 'package:coach_app/mindset/ruhe.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -50,21 +51,19 @@ class _Coach extends NoFeedCoach implements MindsetCoach {
   ) async => 'Die schweren Sachen vor 12 Uhr.';
 
   @override
-  Future<({List<Sorge> sorgen, String? satz})?> sorgen(
+  Future<KopfFreiAntwort?> kopfFrei(
     UserProfile profile,
     String text,
     String kontext,
-  ) async => (
-    sorgen: const [
-      Sorge(
-        tag: '',
-        text: 'Vater ist krank',
-        aendern: 'Heute Abend anrufen',
-        nicht: 'Wie schnell er gesund wird',
-      ),
-    ],
-    satz: 'Kümmere dich nur um die linke Seite.',
-  );
+  ) async => text.contains('nicht mehr leben')
+      ? (liegt: '', nicht: '', abstand: '', schritt: null, krise: true)
+      : (
+          liegt: 'Heute Abend anrufen',
+          nicht: 'Wie schnell er gesund wird',
+          abstand: 'In einem Jahr zählt, dass du da warst.',
+          schritt: '10 Minuten telefonieren',
+          krise: false,
+        );
 
   @override
   Future<String?> leitsatz(
@@ -408,20 +407,42 @@ void main() {
       expect(feed.mindset.praxis, 'Stille am Morgen');
     });
 
-    testWidgets('worries are sorted, the changeable part becomes a stone', (
+    testWidgets('Kopf frei: sorted, one step goes into Heute dran', (
       tester,
     ) async {
       final feed = await _start(tester);
       await openKachel(tester, 'm-sorgen');
       await tester.enterText(
-        find.byKey(const ValueKey('sorgen-feld')),
+        find.byKey(const ValueKey('kopf-feld')),
         'Mein Vater ist krank.',
       );
-      await _tippe(tester, 'sorgen-abgeben');
+      await _tippe(tester, 'kopf-abgeben');
       expect(find.text('Heute Abend anrufen'), findsOneWidget);
+      expect(
+        find.text('In einem Jahr zählt, dass du da warst.'),
+        findsOneWidget,
+      );
+      expect(find.text(kopfFreiHilfe), findsOneWidget);
       expect(feed.mindset.sorgen.single.nicht, 'Wie schnell er gesund wird');
-      await _tippe(tester, 'sorge-stein-0');
-      expect(feed.mindset.offeneSteine.single.titel, 'Heute Abend anrufen');
+      await _tippe(tester, 'kopf-heute');
+      final k = feed.mindset.kopfSchrittAm(dayKey(fixedNow))!;
+      expect(k.text, '10 Minuten telefonieren');
+      expect(k.erledigt, isFalse);
+      expect(find.text('Steht in Heute dran'), findsOneWidget);
+    });
+
+    testWidgets('Kopf frei: a crisis text gets the help hint, no step', (
+      tester,
+    ) async {
+      await _start(tester);
+      await openKachel(tester, 'm-sorgen');
+      await tester.enterText(
+        find.byKey(const ValueKey('kopf-feld')),
+        'Ich will nicht mehr leben.',
+      );
+      await _tippe(tester, 'kopf-abgeben');
+      expect(find.byKey(const ValueKey('kopf-krise')), findsOneWidget);
+      expect(find.byKey(const ValueKey('kopf-schritt')), findsNothing);
     });
 
     testWidgets('evening answer forms the Leitsatz', (tester) async {

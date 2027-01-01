@@ -6,6 +6,15 @@ import 'mindset_data.dart';
 /// What the coach does on the Mindset page (route /mindset). Every call may
 /// return null (no coach or not reachable); the page then has its own
 /// fallback.
+/// The coach's answer on "Kopf frei".
+typedef KopfFreiAntwort = ({
+  String liegt,
+  String nicht,
+  String abstand,
+  String? schritt,
+  bool krise,
+});
+
 abstract class MindsetCoach {
   /// The 2-minute first step for a stone. With [eigener] the user named it
   /// first: the coach only adds to it and says whether it fits.
@@ -30,8 +39,10 @@ abstract class MindsetCoach {
     String kontext,
   );
 
-  /// Sorts worries into "kannst du ändern" and "liegt nicht bei dir".
-  Future<({List<Sorge> sorgen, String? satz})?> sorgen(
+  /// "Kopf frei": what is up to the user and what not, one sentence with
+  /// distance and one small step for today. [krise] = the text sounds like
+  /// a crisis; then the page shows the help hint instead of the step.
+  Future<KopfFreiAntwort?> kopfFrei(
     UserProfile profile,
     String text,
     String kontext,
@@ -70,7 +81,7 @@ class NoMindsetCoach implements MindsetCoach {
   ) async => null;
 
   @override
-  Future<({List<Sorge> sorgen, String? satz})?> sorgen(
+  Future<KopfFreiAntwort?> kopfFrei(
     UserProfile profile,
     String text,
     String kontext,

@@ -36,6 +36,7 @@ import {
   danachPrompt,
   ausredePrompt,
   sorgenPrompt,
+  kopfFreiPrompt,
   leitsatzPrompt,
   briefPrompt,
   businessPrompt,
@@ -401,6 +402,19 @@ export async function mindset(env: Env, body: Record<string, unknown>, profile: 
         .filter(Boolean)
         .slice(0, 4);
       return { sorgen, satz: text(d.satz, 300) };
+    }
+    case "kopffrei": {
+      const t = String(body.text ?? "").trim();
+      if (!t) return null;
+      const d = parseObjekt(await ask(env, kopfFreiPrompt(profile, t, kontext)));
+      const krise = d.krise === true;
+      return {
+        liegt: text(d.liegt, 200),
+        nicht: text(d.nicht, 200),
+        abstand: text(d.abstand, 300),
+        schritt: krise ? null : text(d.schritt, 120),
+        krise,
+      };
     }
     case "leitsatz": {
       const antworten = (Array.isArray(body.antworten) ? body.antworten : [])
