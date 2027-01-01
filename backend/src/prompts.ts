@@ -733,26 +733,26 @@ ${JSON_ONLY}
 {"sorgen": [{"sorge": "...", "aendern": "...", "nicht": "..."}], "satz": "..."}`;
 }
 
-/// "Kopf frei" (2027-01-01): overthinking, fear about the future, the
-/// feeling of not being enough. What is up to her, one sentence with
-/// distance, one small step for today; a crisis gets krise=true.
-export function kopfFreiPrompt(p: Profile, text: string, kontext: string): string {
+/// "Kopf frei" (Entwurf 3, 2027-01-01): overthinking, fear about the
+/// future, the feeling of not being enough. Three personal sentences and
+/// one small step; a crisis gets krise=true and no step.
+export function kopfFreiPrompt(p: Profile, text: string, kontext: string, erfolg: string): string {
   return `${mindsetRahmen(p, kontext)}
-
-Sie hat ungeordnet aufgeschrieben, was ihr gerade durch den Kopf geht (oft Grübeln, Angst vor der Zukunft, das Gefühl, nicht genug zu tun oder zu sein):
+${erfolg ? `\nWas sie schon geschafft hat: ${clip(erfolg, 300)}\n` : ""}
+Sie hat gerade aufgeschrieben, was ihr durch den Kopf geht (oft Grübeln, Angst vor der Zukunft, das Gefühl, nicht genug zu tun oder zu sein):
 <kopf>
 ${clip(text, 2000)}
 </kopf>
-Antworte ruhig, ehrlich und kurz, wie ein Coach, der sie kennt, ohne Floskeln, ohne Diagnosen, ohne Vorwurf:
-- "liegt": was davon bei ihr liegt, höchstens 10 Wörter.
-- "nicht": was nicht bei ihr liegt, höchstens 10 Wörter.
-- "abstand": genau ein Satz, der das Ganze mit Abstand einordnet (z. B. was in einem Jahr noch zählt), höchstens 25 Wörter, kein Kalenderspruch.
-- "schritt": ein konkreter kleiner Schritt für heute, in höchstens 10 Minuten machbar, höchstens 8 Wörter.
-- "krise": true nur, wenn der Text nach akuter Gefahr klingt (z. B. Gedanken, sich etwas anzutun oder nicht mehr leben zu wollen). Dann "schritt" leer lassen und in "abstand" einen warmen Satz, dass sie jetzt nicht allein bleiben soll.
-Keine medizinischen Ratschläge, bei Gesundheit: "geh zum Arzt".
+Schreib ihr eine persönliche Nachricht in genau 3 kurzen Sätzen, höchstens 50 Wörter, wie ein Coach, der sie gut kennt:
+1. Sprich sie mit Namen an und nimm dem Gedanken die Schwere: was davon gar nicht bei ihr liegt oder mit Abstand klein wird.
+2. Zeig ihr etwas Echtes, das gut läuft: ihr Warum oder Ziel in ihren eigenen Worten und was sie schon geschafft hat (nur aus den Angaben oben, nichts erfinden).
+3. Ein ruhiger Satz, der sie zurück auf ihren Weg bringt.
+Dazu "schritt": ein einziger kleiner Schritt für heute, in höchstens 10 Minuten machbar, höchstens 7 Wörter, ohne "Heute".
+Keine Floskeln, keine Kalendersprüche, keine Diagnosen, kein Vorwurf, keine Emojis. Bei Gesundheit: "geh zum Arzt".
+"krise": true nur, wenn der Text nach akuter Gefahr klingt (z. B. Gedanken, sich etwas anzutun oder nicht mehr leben zu wollen). Dann "schritt" leer und die Nachricht sagt warm, dass sie jetzt nicht allein bleiben soll.
 
 ${JSON_ONLY}
-{"liegt": "...", "nicht": "...", "abstand": "...", "schritt": "...", "krise": false}`;
+{"nachricht": "...", "schritt": "...", "krise": false}`;
 }
 
 /// The guiding sentence from her evening answers.

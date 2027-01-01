@@ -1,7 +1,7 @@
 ---
 title: Kopf frei
 tags: [umsetzung, mindset]
-status: gebaut
+status: gebaut (Entwurf 3)
 datum: 2027-01-01
 ---
 
@@ -9,6 +9,18 @@ datum: 2027-01-01
 
 Hilft bei Grübeln, Angst vor der Zukunft und dem Gefühl, nicht genug zu tun oder zu sein. Phillip wollte dafür etwas **ganz Kleines, aber Wirksames**, damit die App nicht unübersichtlich wird (2026-12-31). Entwurf: https://claude.ai/artifact/R7DK3QbJ3kymgUuBVQfJpd, Phillip wählte **A** (2027-01-01).
 
+## Entwurf 3 (gilt, 2027-01-01)
+Nach der ersten Version (Karte + drei Kästen) fand Phillip es „zu unübersichtlich“: **clean, wenig, aber intensiv und persönlich**. Entwurf 3: https://claude.ai/artifact/6CouhK7mZ4biFETCwwuTLg, Phillip „ja“.
+
+1. **Einstieg:** eine schmale Zeile oben auf der Ruhe-Seite: „Zu viel im Kopf? · Kopf frei ›“. Mit übernommenem Schritt steht dort der Schritt mit Kreis zum Abhaken.
+2. **Rausschreiben:** dunkler Vollbild-Moment, nur „Was geht dir gerade durch den Kopf, <Name>?“, ein Feld, „Loslassen“.
+3. **Loslassen:** die Worte sinken und verschwinden, eine Wurzel wächst von unten, ein Atemkreis (Einatmen … Ausatmen …), mindestens gut 4 Sekunden.
+4. **Der Coach:** Foto + drei persönliche Sätze (Name, Schwere rausnehmen, sein Warum/Ziel und was schon klappt, z. B. Tage am Stück, zurück auf den Weg). Darunter ein Schritt: „Heute nur: …“ tippen legt ihn in „Heute dran“.
+5. Klein darunter: Telefonseelsorge. Bei Krisentext kein Schritt, sondern deutlicher Hinweis (Telefonseelsorge, 112).
+
+Coach-Server: `kopfFreiPrompt` gibt `nachricht`, `schritt`, `krise`; die App schickt `erfolg` (Tage am Stück) mit.
+
+## Erste Version (ersetzt)
 ## Idee
 Kein neuer Bereich: aus „Sorgen abgeben“ auf der Ruhe-Seite von [[Mindset komplett|Mindset]] wird „Kopf frei“.
 

@@ -406,13 +406,12 @@ export async function mindset(env: Env, body: Record<string, unknown>, profile: 
     case "kopffrei": {
       const t = String(body.text ?? "").trim();
       if (!t) return null;
-      const d = parseObjekt(await ask(env, kopfFreiPrompt(profile, t, kontext)));
+      const erfolg = String(body.erfolg ?? "").trim();
+      const d = parseObjekt(await ask(env, kopfFreiPrompt(profile, t, kontext, erfolg)));
       const krise = d.krise === true;
       return {
-        liegt: text(d.liegt, 200),
-        nicht: text(d.nicht, 200),
-        abstand: text(d.abstand, 300),
-        schritt: krise ? null : text(d.schritt, 120),
+        nachricht: text(d.nachricht, 500),
+        schritt: krise ? null : text(d.schritt, 100),
         krise,
       };
     }

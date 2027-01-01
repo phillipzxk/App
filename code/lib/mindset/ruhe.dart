@@ -8,6 +8,8 @@ import '../ui/takt.dart';
 import '../bereiche/glas.dart';
 import '../checkin/checkin.dart';
 import '../ui/coach_style.dart';
+import '../ui/coach_widgets.dart';
+import '../ui/umbau.dart';
 import 'mindset_coach.dart';
 import 'mindset_data.dart';
 import 'mindset_logik.dart';
@@ -520,14 +522,18 @@ class _Note extends StatelessWidget {
   );
 }
 
-/// Kopf frei (was "Sorgen abgeben"; Phillip "A" 2027-01-01, vault
-/// Umsetzung/Kopf frei.md): write freely, the coach says what is up to the
-/// user and what not, gives one sentence with distance and one small step
-/// for today, which "Mach ich heute" puts into "Heute dran". A text that
-/// sounds like a crisis gets the help hint instead of a step.
+/// Kopf frei (Entwurf 3, Phillip "ja" 2027-01-01, vault Umsetzung/Kopf
+/// frei.md): a short dark full-screen moment. Write what goes through your
+/// head, let go (the words sink into a root while you breathe), then three
+/// personal sentences from the coach and one small step, which a tap puts
+/// into "Heute dran". A text that sounds like a crisis gets the help hint
+/// instead of a step.
 class KopfFreiSeite extends StatefulWidget {
-  const KopfFreiSeite({super.key, required this.u});
+  const KopfFreiSeite({super.key, required this.u, this.erfolg = ''});
   final MindsetUmfeld u;
+
+  /// What already works (e.g. days in a row), for the coach.
+  final String erfolg;
 
   @override
   State<KopfFreiSeite> createState() => _KopfFreiSeiteState();
@@ -535,57 +541,65 @@ class KopfFreiSeite extends StatefulWidget {
 
 /// Always shown small under the answer.
 const kopfFreiHilfe =
-    'Wenn es dir länger schlecht geht: Telefonseelsorge 0800\u00a0111\u00a00\u00a0111, '
+    'Geht es dir länger schlecht: Telefonseelsorge 0800\u00a0111\u00a00\u00a0111, '
     'kostenlos, rund um die Uhr.';
 
-class _KopfFreiSeiteState extends State<KopfFreiSeite> {
+enum _KopfSchritt { schreiben, loslassen, antwort }
+
+class _KopfFreiSeiteState extends State<KopfFreiSeite>
+    with SingleTickerProviderStateMixin {
   MindsetUmfeld get u => widget.u;
   final _text = TextEditingController();
-  bool _laedt = false;
+  var _stand = _KopfSchritt.schreiben;
+  String _losgelassen = '';
   bool _fehler = false;
   KopfFreiAntwort? _antwort;
-  Sorge? _neu;
+
+  /// The letting go: words sink, the root grows, one breath.
+  late final _los = AnimationController(
+    vsync: this,
+    duration: const Duration(milliseconds: 4200),
+  );
 
   @override
   void dispose() {
     _text.dispose();
+    _los.dispose();
     super.dispose();
   }
 
-  Future<void> _abgeben() async {
+  Future<void> _loslassen() async {
     final t = _text.text.trim();
-    if (t.isEmpty || _laedt) return;
+    if (t.isEmpty || _stand != _KopfSchritt.schreiben) return;
+    FocusScope.of(context).unfocus();
     setState(() {
-      _laedt = true;
+      _losgelassen = t;
       _fehler = false;
+      _stand = _KopfSchritt.loslassen;
     });
-    final r = await u.coach.kopfFrei(
-      u.profile,
-      t,
-      mindsetKontext(u.stand.d, u.jetzt()),
-    );
+    _los.forward(from: 0);
+    final (r, _) = await (
+      u.coach.kopfFrei(
+        u.profile,
+        t,
+        mindsetKontext(u.stand.d, u.jetzt()),
+        widget.erfolg,
+      ),
+      // At least one breath, even when the coach is fast.
+      Future<void>.delayed(const Duration(milliseconds: 4200)),
+    ).wait;
     if (!mounted) return;
     if (r == null) {
       setState(() {
-        _laedt = false;
         _fehler = true;
+        _stand = _KopfSchritt.schreiben;
       });
       return;
     }
-    final sorge = Sorge(
-      tag: dayKey(u.jetzt()),
-      text: t.length > 140 ? '${t.substring(0, 139)}…' : t,
-      aendern: r.liegt,
-      nicht: r.nicht,
-    );
-    await u.stand.setze(
-      u.stand.d.copyWith(sorgen: [...u.stand.d.sorgen, sorge]),
-    );
     _text.clear();
     setState(() {
-      _laedt = false;
       _antwort = r;
-      _neu = sorge;
+      _stand = _KopfSchritt.antwort;
     });
   }
 
@@ -602,154 +616,301 @@ class _KopfFreiSeiteState extends State<KopfFreiSeite> {
         kopfSchritt: KopfSchritt(tag: dayKey(j), text: schritt, minute: minute),
       ),
     );
-    if (!mounted) return;
-    setState(() {});
-    hinweis(context, 'Steht jetzt in Heute dran.');
+    if (mounted) setState(() {});
   }
+
+  static const _creme = Color(0xFFFBF1DE);
+  static const _leise = Color(0xFFA8977B);
 
   @override
   Widget build(BuildContext context) {
-    final r = _antwort;
-    final alt = [
-      for (final s in u.stand.d.sorgen.reversed)
-        if (s != _neu) s,
-    ];
+    final name = u.profile.name.trim();
+    return Scaffold(
+      backgroundColor: const Color(0xFF0E0A07),
+      body: DecoratedBox(
+        decoration: const BoxDecoration(
+          gradient: RadialGradient(
+            center: Alignment(0, -.4),
+            radius: 1.1,
+            colors: [Color(0xFF2A1F16), Color(0xFF0E0A07)],
+          ),
+        ),
+        child: SafeArea(
+          child: Stack(
+            children: [
+              if (_stand == _KopfSchritt.loslassen)
+                Positioned.fill(child: _loslassenBild()),
+              Center(
+                child: SingleChildScrollView(
+                  padding: const EdgeInsets.fromLTRB(28, 60, 28, 40),
+                  child: ConstrainedBox(
+                    constraints: const BoxConstraints(maxWidth: 440),
+                    child: switch (_stand) {
+                      _KopfSchritt.schreiben => _schreiben(name),
+                      _KopfSchritt.loslassen => const SizedBox.shrink(),
+                      _KopfSchritt.antwort => _antwortAnsicht(),
+                    },
+                  ),
+                ),
+              ),
+              Positioned(
+                left: 8,
+                top: 4,
+                child: IconButton(
+                  key: const ValueKey('kopf-zu'),
+                  tooltip: 'Schließen',
+                  onPressed: () => Navigator.of(context).maybePop(),
+                  icon: const Icon(Icons.close_rounded, color: _leise),
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _schreiben(String name) => Column(
+    crossAxisAlignment: CrossAxisAlignment.stretch,
+    children: [
+      Text(
+        name.isEmpty
+            ? 'Was geht dir gerade durch den Kopf?'
+            : 'Was geht dir gerade durch den Kopf, $name?',
+        textAlign: TextAlign.center,
+        style: const TextStyle(
+          fontFamily: 'Sora',
+          fontWeight: FontWeight.w700,
+          fontSize: 24,
+          height: 1.25,
+          color: _creme,
+        ),
+      ),
+      const SizedBox(height: 10),
+      Text(
+        'Schreib einfach. Ohne Ordnung.',
+        textAlign: TextAlign.center,
+        style: Glas.tSoft.copyWith(fontSize: 14, color: _leise),
+      ),
+      const SizedBox(height: 26),
+      TextField(
+        key: const ValueKey('kopf-feld'),
+        controller: _text,
+        minLines: 3,
+        maxLines: 8,
+        cursorColor: CoachStyle.goldLight,
+        style: Glas.tText.copyWith(fontSize: 16, color: _creme),
+        decoration: const InputDecoration(
+          border: UnderlineInputBorder(
+            borderSide: BorderSide(color: Color(0x59F3D999)),
+          ),
+          enabledBorder: UnderlineInputBorder(
+            borderSide: BorderSide(color: Color(0x59F3D999)),
+          ),
+          focusedBorder: UnderlineInputBorder(
+            borderSide: BorderSide(color: CoachStyle.goldLight),
+          ),
+        ),
+      ),
+      const SizedBox(height: 26),
+      MainButton(
+        key: const ValueKey('kopf-loslassen'),
+        label: 'Loslassen',
+        onPressed: _loslassen,
+      ),
+      if (_fehler) ...[
+        const SizedBox(height: 12),
+        Text(
+          'Ich bin gerade nicht erreichbar. Dein Text bleibt stehen, '
+          'versuch es gleich nochmal.',
+          textAlign: TextAlign.center,
+          style: Glas.tSoft.copyWith(color: _leise),
+        ),
+      ],
+    ],
+  );
+
+  /// The words sink down and fade, a root grows from the bottom, one slow
+  /// breath in the middle.
+  Widget _loslassenBild() => AnimatedBuilder(
+    key: const ValueKey('kopf-los'),
+    animation: _los,
+    builder: (context, _) {
+      final t = _los.value;
+      final sinken = Curves.easeIn.transform(((t - .15) / .6).clamp(0.0, 1.0));
+      final atem = math.sin(t * math.pi);
+      return LayoutBuilder(
+        builder: (context, c) => Stack(
+          children: [
+            Positioned(
+              left: 28,
+              right: 28,
+              top: c.maxHeight * .22 + sinken * c.maxHeight * .25,
+              child: Opacity(
+                opacity: 1 - sinken,
+                child: Text(
+                  _losgelassen,
+                  textAlign: TextAlign.center,
+                  maxLines: 5,
+                  overflow: TextOverflow.ellipsis,
+                  style: Glas.tText.copyWith(fontSize: 16, color: _creme),
+                ),
+              ),
+            ),
+            Positioned(
+              left: 0,
+              right: 0,
+              top: c.maxHeight * .5 - 50,
+              child: Center(
+                child: Container(
+                  width: 100 * (.7 + .35 * atem),
+                  height: 100 * (.7 + .35 * atem),
+                  decoration: BoxDecoration(
+                    shape: BoxShape.circle,
+                    border: Border.all(
+                      color: CoachStyle.goldLight.withValues(
+                        alpha: .5 + .5 * atem,
+                      ),
+                      width: 1.5,
+                    ),
+                    boxShadow: [
+                      BoxShadow(
+                        color: CoachStyle.goldLight.withValues(
+                          alpha: .3 * atem,
+                        ),
+                        blurRadius: 40,
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+            ),
+            Positioned(
+              left: 0,
+              right: 0,
+              top: c.maxHeight * .5 + 70,
+              child: Text(
+                t < .5 ? 'Einatmen …' : 'Ausatmen …',
+                textAlign: TextAlign.center,
+                style: Glas.tSoft.copyWith(color: _leise),
+              ),
+            ),
+            Positioned(
+              left: c.maxWidth / 2 - 1,
+              bottom: 0,
+              child: Container(
+                width: 2,
+                height: c.maxHeight * .3 * Curves.easeOut.transform(t),
+                decoration: BoxDecoration(
+                  gradient: LinearGradient(
+                    begin: Alignment.topCenter,
+                    end: Alignment.bottomCenter,
+                    colors: [
+                      CoachStyle.goldLight.withValues(alpha: 0),
+                      CoachStyle.goldLight,
+                    ],
+                  ),
+                ),
+              ),
+            ),
+          ],
+        ),
+      );
+    },
+  );
+
+  Widget _antwortAnsicht() {
+    final r = _antwort!;
+    final schritt = r.schritt;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        Block(
-          label: 'Raus damit, ohne Ordnung',
-          children: [
-            GlasFeld(
-              key: const ValueKey('kopf-feld'),
-              controller: _text,
-              hint: 'Was geht dir gerade durch den Kopf?',
-              zeilen: 4,
-            ),
-            const SizedBox(height: 10),
-            GlasKnopf(
-              key: const ValueKey('kopf-abgeben'),
-              label: _laedt ? 'Ich sortiere …' : 'Abgeben',
-              onTap: _laedt ? null : _abgeben,
-            ),
-            if (_fehler) ...[
-              const SizedBox(height: 8),
-              Text(
-                'Ich bin gerade nicht erreichbar. Dein Text bleibt stehen, '
-                'versuch es gleich nochmal.',
-                style: Glas.tSoft,
-              ),
-            ],
-          ],
+        const Center(child: CoachAvatar(size: 68)),
+        const SizedBox(height: 20),
+        Text(
+          r.nachricht,
+          key: const ValueKey('kopf-nachricht'),
+          textAlign: TextAlign.center,
+          style: Glas.tText.copyWith(fontSize: 17, height: 1.5, color: _creme),
         ),
-        if (r != null && r.krise)
-          Block(
+        if (r.krise) ...[
+          const SizedBox(height: 22),
+          Container(
             key: const ValueKey('kopf-krise'),
-            art: GlasArt.gold,
-            children: [
-              Text(
-                'Das klingt gerade richtig schwer. Bitte hol dir jetzt '
-                'Unterstützung: Telefonseelsorge 0800\u00a0111\u00a00\u00a0111, kostenlos '
-                'und rund um die Uhr. Im Notfall die 112.',
-                style: Glas.tText,
+            padding: const EdgeInsets.all(16),
+            decoration: BoxDecoration(
+              gradient: Umbau.grad,
+              borderRadius: BorderRadius.circular(20),
+            ),
+            child: const Text(
+              'Bitte hol dir jetzt Unterstützung: Telefonseelsorge '
+              '0800\u00a0111\u00a00\u00a0111, kostenlos und rund um die Uhr. '
+              'Im Notfall die 112.',
+              textAlign: TextAlign.center,
+              style: TextStyle(
+                fontFamily: 'Sora',
+                fontWeight: FontWeight.w600,
+                fontSize: 15,
+                height: 1.4,
+                color: CoachStyle.goldInk,
               ),
-              if (r.abstand.isNotEmpty) ...[
-                const SizedBox(height: 10),
-                CoachZeile(r.abstand),
-              ],
-            ],
+            ),
           ),
-        if (r != null && !r.krise) ...[
-          Block(
-            key: const ValueKey('kopf-liegt'),
-            children: [
-              Row(
-                crossAxisAlignment: CrossAxisAlignment.start,
+        ],
+        if (schritt != null) ...[
+          const SizedBox(height: 28),
+          GestureDetector(
+            key: const ValueKey('kopf-heute'),
+            behavior: HitTestBehavior.opaque,
+            onTap: () => _machIchHeute(schritt),
+            child: AnimatedContainer(
+              duration: const Duration(milliseconds: 250),
+              padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 14),
+              decoration: BoxDecoration(
+                gradient: _uebernommen(schritt) ? Umbau.grad : null,
+                borderRadius: BorderRadius.circular(999),
+                border: _uebernommen(schritt)
+                    ? null
+                    : Border.all(color: const Color(0x80F3D999)),
+              ),
+              child: Row(
+                mainAxisAlignment: MainAxisAlignment.center,
                 children: [
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text('Liegt bei dir', style: Glas.tLabel),
-                        const SizedBox(height: 4),
-                        Text(r.liegt, style: Glas.tText.copyWith(fontSize: 14)),
-                      ],
+                  if (_uebernommen(schritt)) ...[
+                    const Icon(
+                      Icons.check_rounded,
+                      size: 18,
+                      color: CoachStyle.goldInk,
                     ),
-                  ),
-                  if (r.nicht.isNotEmpty) ...[
-                    const SizedBox(width: 12),
-                    Expanded(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text(
-                            'Liegt nicht bei dir',
-                            style: Glas.tLabel.copyWith(color: Glas.soft),
-                          ),
-                          const SizedBox(height: 4),
-                          Text(
-                            r.nicht,
-                            style: Glas.tSoft.copyWith(fontSize: 14),
-                          ),
-                        ],
+                    const SizedBox(width: 8),
+                  ],
+                  Flexible(
+                    child: Text(
+                      _uebernommen(schritt)
+                          ? 'Steht in Heute dran'
+                          : 'Heute nur: $schritt',
+                      textAlign: TextAlign.center,
+                      style: TextStyle(
+                        fontFamily: 'Sora',
+                        fontWeight: FontWeight.w600,
+                        fontSize: 14.5,
+                        color: _uebernommen(schritt)
+                            ? CoachStyle.goldInk
+                            : CoachStyle.goldLight,
                       ),
                     ),
-                  ],
+                  ),
                 ],
               ),
-            ],
-          ),
-          Block(
-            label: 'Mit Abstand',
-            children: [Text(r.abstand, style: Glas.tText)],
-          ),
-          if (r.schritt case final schritt?)
-            Block(
-              key: const ValueKey('kopf-schritt'),
-              label: 'Ein Schritt für heute',
-              art: GlasArt.gold,
-              children: [
-                Text(
-                  schritt,
-                  style: Glas.tText.copyWith(
-                    fontFamily: 'Sora',
-                    fontWeight: FontWeight.w700,
-                    fontSize: 17,
-                  ),
-                ),
-                const SizedBox(height: 10),
-                GlasKnopf(
-                  key: const ValueKey('kopf-heute'),
-                  label: _uebernommen(schritt)
-                      ? 'Steht in Heute dran'
-                      : 'Mach ich heute',
-                  onTap: _uebernommen(schritt)
-                      ? null
-                      : () => _machIchHeute(schritt),
-                ),
-              ],
             ),
+          ),
         ],
-        if (r != null)
-          Padding(
-            padding: const EdgeInsets.fromLTRB(8, 12, 8, 0),
-            child: Text(
-              kopfFreiHilfe,
-              textAlign: TextAlign.center,
-              style: Glas.tSoft.copyWith(fontSize: 12),
-            ),
-          ),
-        if (alt.isNotEmpty)
-          Block(
-            label: 'Schon abgegeben',
-            children: [
-              for (final s in alt.take(8))
-                Padding(
-                  padding: const EdgeInsets.symmetric(vertical: 5),
-                  child: Text('„${s.text}“', style: Glas.tSoft),
-                ),
-            ],
-          ),
+        const SizedBox(height: 22),
+        Text(
+          kopfFreiHilfe,
+          textAlign: TextAlign.center,
+          style: Glas.tSoft.copyWith(fontSize: 11.5, color: _leise),
+        ),
       ],
     );
   }
